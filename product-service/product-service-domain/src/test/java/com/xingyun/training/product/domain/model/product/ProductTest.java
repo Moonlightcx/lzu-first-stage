@@ -1,0 +1,28 @@
+package com.xingyun.training.product.domain.model.product;
+
+import com.xingyun.training.product.common.model.ProductStatus;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class ProductTest {
+
+    @Test
+    void productHoldsSkus() {
+        Sku sku = new Sku();
+        sku.setPrice(1990L);
+        sku.setStock(10);
+
+        Product product = new Product();
+        product.setName("测试商品");
+        product.setStatus(ProductStatus.DRAFT);
+        product.setSkus(List.of(sku));
+
+        assertEquals("测试商品", product.getName());
+        assertEquals(ProductStatus.DRAFT, product.getStatus());
+        assertEquals(1, product.getSkus().size());
+        assertEquals(1990L, product.getSkus().get(0).getPrice());
+    }
+}

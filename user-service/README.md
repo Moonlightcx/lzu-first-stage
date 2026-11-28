@@ -116,7 +116,25 @@ export PATH=$JAVA_HOME/bin:$PATH
 mvn -f user-service/pom.xml test
 ```
 
-已给两个示例测试：JwtTokenServiceTest、BCryptPasswordHasherTest；contextLoads 用于检查 Spring 上下文。
+已给分层单测示例（mvn clean test，共 14 条）：
+
+| 模块 | 测试 | 覆盖 |
+|---|---|---|
+| domain | AccountDomainServiceTest | 登录成功/密码错误/禁用/账号去空格 |
+| domain | BuyerDomainServiceTest | 买家创建默认值 |
+| application | AccountConverterTest | 账号响应/手机号脱敏 |
+| application | BuyerConverterTest | 买家响应/手机号脱敏 |
+| application | AccountCmdFacadeImplTest | 登录成功/密码错误/账号不存在（Mockito） |
+| infrastructure | JwtTokenServiceTest | 签发/解析 |
+| infrastructure | BCryptPasswordHasherTest | 加密/校验 |
+| server | UserServiceApplicationTests | Spring 上下文 |
+| server | BuyerRegisterIntegrationTest | 注册 → 登录 → /me 全链路 |
+
+运行：
+
+~~~bash
+mvn clean test
+~~~
 
 ## 6. curl 示例
 

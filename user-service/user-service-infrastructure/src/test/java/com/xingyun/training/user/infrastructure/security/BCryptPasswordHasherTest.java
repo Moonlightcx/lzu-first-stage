@@ -1,6 +1,5 @@
-package com.xingyun.training.user.server;
+package com.xingyun.training.user.infrastructure.security;
 
-import com.xingyun.training.user.infrastructure.security.BCryptPasswordHasher;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
