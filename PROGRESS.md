@@ -6,8 +6,8 @@
 |---|---|---|---|---|
 | W0 | 入组/环境/首个 PR | [课程地图](course/lessons/00-课程地图.md) | — | 已完成 |
 | W1 | 用户域 + 数据库基础 | [用户域](course/lessons/01-用户域.md) · [数据库](course/lessons/04-数据库基础.md) | [user-service](user-service/) | 进行中 |
-| W2 | 商品域 | [商品域](course/lessons/02-商品域.md) | [product-service](product-service/) | 未开始 |
-| W3 | 支付域 | [支付域](course/lessons/03-支付域.md) | [pay-service](pay-service/) | 未开始 |
+| W2 | 商品域 | [商品域](course/lessons/02-商品域.md) | [product-service](product-service/) | 未开始（骨架已就绪） |
+| W3 | 支付域 | [支付域](course/lessons/03-支付域.md) | [pay-service](pay-service/) | 未开始（骨架已就绪） |
 | W4 | 三服务联调 | [提交与验收](course/lessons/06-提交与验收.md) | 三个服务 | 未开始 |
 | W5 | 演示/验收 | — | — | 未开始 |
 

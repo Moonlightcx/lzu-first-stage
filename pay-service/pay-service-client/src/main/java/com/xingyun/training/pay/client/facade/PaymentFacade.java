@@ -1,0 +1,23 @@
+package com.xingyun.training.pay.client.facade;
+
+import com.xingyun.training.pay.client.request.CreatePaymentRequest;
+import com.xingyun.training.pay.client.response.PaymentResponse;
+import com.xingyun.training.pay.common.api.ApiResponse;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@FeignClient(name = "pay-service", contextId = "paymentFacade")
+public interface PaymentFacade {
+
+    @PostMapping("/api/payments")
+    ApiResponse<PaymentResponse> create(@RequestBody CreatePaymentRequest request);
+
+    @GetMapping("/api/payments/{paymentNo}")
+    ApiResponse<PaymentResponse> detail(@PathVariable("paymentNo") String paymentNo);
+
+    @PostMapping("/api/payments/{paymentNo}/mock-success")
+    ApiResponse<PaymentResponse> mockSuccess(@PathVariable("paymentNo") String paymentNo);
+}

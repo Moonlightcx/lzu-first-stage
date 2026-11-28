@@ -1,6 +1,16 @@
 # product-service · 商品域
 
-W2 项目。当前先提供 PRD 与接口契约；代码在 W2 周一初始化。
+W2 项目。DDD 多模块骨架已初始化，可编译/启动；W2 补业务实现。
+
+## 启动
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+export PATH=$JAVA_HOME/bin:$PATH
+mvn -f product-service/pom.xml -pl product-service-server -am spring-boot:run
+```
+
+Swagger：http://localhost:8082/swagger-ui.html
 
 ## 范围
 

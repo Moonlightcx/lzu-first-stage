@@ -5,8 +5,8 @@
 | 项目 | 内容 | 开始周 |
 |---|---|---|
 | [user-service](user-service/) | 用户域：账号、买家、卖家、登录、token | W1 |
-| [product-service](product-service/) | 商品域：类目、属性、商品/SKU、上下架、扣库存 | W2 |
-| [pay-service](pay-service/) | 支付域：下单、支付、订单查询、幂等 | W3 |
+| [product-service](product-service/) | 商品域：类目、属性、商品/SKU、上下架、扣库存 | W2（骨架已就绪） |
+| [pay-service](pay-service/) | 支付域：下单、支付、订单查询、幂等 | W3（骨架已就绪） |
 | [course](course/) | 教学路线、课件、数据库基础、提交与验收 | 全程 |
 
 ## 学习路线
