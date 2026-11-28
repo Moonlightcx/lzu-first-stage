@@ -7,6 +7,12 @@ import lombok.EqualsAndHashCode;
 
 import java.util.List;
 
+/**
+ * <p> @description 订单聚合根：订单主 + 明细 + 状态。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Order extends BaseEntity {

@@ -1,5 +1,11 @@
 package com.xingyun.training.user.common.util;
 
+/**
+ * <p> @description 脱敏工具类。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public final class MaskUtil {
 
     private MaskUtil() {

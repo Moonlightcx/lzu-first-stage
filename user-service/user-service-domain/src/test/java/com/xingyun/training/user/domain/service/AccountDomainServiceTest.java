@@ -11,6 +11,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * <p> @description 单元测试：AccountDomainServiceTest。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 class AccountDomainServiceTest {
 
     private final PasswordHasher hasher = new PasswordHasher() {

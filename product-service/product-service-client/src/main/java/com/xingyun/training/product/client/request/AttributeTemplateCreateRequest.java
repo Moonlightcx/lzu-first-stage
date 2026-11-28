@@ -6,6 +6,12 @@ import lombok.Data;
 
 import java.util.List;
 
+/**
+ * <p> @description 请求参数。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 public class AttributeTemplateCreateRequest {
     @NotNull(message = "类目不能为空")

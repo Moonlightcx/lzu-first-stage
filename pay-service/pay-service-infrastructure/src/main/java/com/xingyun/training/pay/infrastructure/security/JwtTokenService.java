@@ -12,6 +12,12 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+/**
+ * <p> @description JWT 实现：HS256 签发/解析。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class JwtTokenService implements TokenService {
 

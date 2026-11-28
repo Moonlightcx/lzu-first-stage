@@ -5,6 +5,12 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+/**
+ * <p> @description 数据库 PO。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 @TableName("account")
 public class AccountPO {

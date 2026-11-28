@@ -6,6 +6,12 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * <p> @description 分页结果。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

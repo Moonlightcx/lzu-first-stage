@@ -21,6 +21,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
+/**
+ * <p> @description 商品对外 Facade：类目/属性/商品/SKU/扣库存。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @FeignClient(name = "product-service", contextId = "productFacade")
 public interface ProductFacade {
 

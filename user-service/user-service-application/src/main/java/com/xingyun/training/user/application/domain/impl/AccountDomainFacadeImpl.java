@@ -10,6 +10,12 @@ import com.xingyun.training.user.domain.repository.AccountRepository;
 import com.xingyun.training.user.domain.service.PasswordHasher;
 import org.springframework.stereotype.Service;
 
+/**
+ * <p> @description 领域门面，编排领域能力。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class AccountDomainFacadeImpl implements AccountDomainFacade {
 
@@ -44,9 +50,14 @@ public class AccountDomainFacadeImpl implements AccountDomainFacade {
     @Override
     public void changePassword(Long id, String oldPassword, String newPassword, PasswordHasher hasher) {
         Account account = getById(id);
-        account.verifyPassword(oldPassword, hasher);
+        // 原密码错误时返回明确的 PASSWORD_ERROR，而不是登录失败
+        try {
+            account.verifyPassword(oldPassword, hasher);
+        } catch (BizException e) {
+            throw new BizException(ErrorCode.PASSWORD_ERROR);
+        }
         account.changePassword(newPassword, hasher);
-        accountRepository.save(account);
+        accountRepository.updatePassword(account.getId(), account.getPassword().getHash());
     }
 
     @Override

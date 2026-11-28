@@ -5,6 +5,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * <p> @description Web/异常配置。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 

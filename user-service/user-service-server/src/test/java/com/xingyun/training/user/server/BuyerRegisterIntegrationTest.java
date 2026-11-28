@@ -18,6 +18,12 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+/**
+ * <p> @description 单元测试：BuyerRegisterIntegrationTest。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class BuyerRegisterIntegrationTest {
 

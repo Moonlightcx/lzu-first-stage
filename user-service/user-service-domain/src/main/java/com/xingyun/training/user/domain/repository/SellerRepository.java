@@ -7,6 +7,12 @@ import com.xingyun.training.user.domain.model.seller.Seller;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+/**
+ * <p> @description 卖家仓储接口：按聚合读写。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public interface SellerRepository {
 
     Optional<Seller> findById(Long id);

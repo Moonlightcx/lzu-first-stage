@@ -20,6 +20,12 @@ import com.xingyun.training.user.domain.service.AccountDomainService;
 import com.xingyun.training.user.domain.service.PasswordHasher;
 import org.springframework.stereotype.Service;
 
+/**
+ * <p> @description 写操作门面。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class AccountCmdFacadeImpl implements AccountCmdFacade {
 
@@ -35,6 +41,9 @@ public class AccountCmdFacadeImpl implements AccountCmdFacade {
         this.tokenService = tokenService;
     }
 
+    /**
+     * 密码登录：查账号 -> 校验状态/密码 -> 签发 JWT。
+     */
     @Override
     public LoginResponse login(LoginRequest request) {
         String accountName = AccountDomainService.normalizeAccount(request.getAccount());
@@ -52,6 +61,9 @@ public class AccountCmdFacadeImpl implements AccountCmdFacade {
         return response;
     }
 
+    /**
+     * 创建账号：账号唯一、密码 BCrypt、默认启用。
+     */
     @Override
     public AccountResponse create(CreateAccountRequest request) {
         if (accountDomainFacade.getByAccount(request.getAccount()) != null) {

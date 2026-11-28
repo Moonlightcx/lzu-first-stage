@@ -12,6 +12,12 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+/**
+ * <p> @description JWT 实现：HS256 签发/解析。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class JwtTokenService implements TokenService {
 
@@ -24,6 +30,9 @@ public class JwtTokenService implements TokenService {
         this.expireMinutes = expireMinutes;
     }
 
+    /**
+     * 签发 JWT：subject=accountId，claims 带 userId/role/name/exp。
+     */
     @Override
     public String issue(LoginUser loginUser) {
         long now = System.currentTimeMillis();
@@ -38,6 +47,9 @@ public class JwtTokenService implements TokenService {
                 .compact();
     }
 
+    /**
+     * 解析并校验 JWT；签名/过期不合法会抛异常，由拦截器转 401。
+     */
     @Override
     public LoginUser parse(String token) {
         Claims claims = Jwts.parser()

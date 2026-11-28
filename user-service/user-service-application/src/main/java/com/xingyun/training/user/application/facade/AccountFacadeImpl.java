@@ -21,6 +21,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * <p> @description Facade 实现，暴露 HTTP/Feign 契约。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @RestController
 public class AccountFacadeImpl implements AccountFacade {
 
@@ -53,11 +59,17 @@ public class AccountFacadeImpl implements AccountFacade {
         return ApiResponse.success(accountQueryFacade.me());
     }
 
+    /**
+     * 账号详情。示例简化：未实现 RBAC，生产需在此处加权限校验。
+     */
     @Override
     public ApiResponse<AccountResponse> detail(@PathVariable("accountId") Long accountId) {
         return ApiResponse.success(accountQueryFacade.detail(accountId));
     }
 
+    /**
+     * 账号分页。示例简化：未实现 RBAC，生产需限制管理员访问。
+     */
     @Override
     public ApiResponse<PageResult<AccountResponse>> page(
             @RequestParam(name = "page", defaultValue = "1") int page,
@@ -67,8 +79,18 @@ public class AccountFacadeImpl implements AccountFacade {
         return ApiResponse.success(accountQueryFacade.page(page, size, keyword, status));
     }
 
+    /**
+     * 启停账号。示例简化：只允许本人操作；生产由管理员/权限系统控制。
+     */
     @Override
     public ApiResponse<Void> updateStatus(@PathVariable("accountId") Long accountId, @RequestBody UpdateStatusRequest request) {
+        LoginUser current = UserContext.get();
+        if (current == null) {
+            throw new BizException(ErrorCode.UNAUTHORIZED);
+        }
+        if (!current.getAccountId().equals(accountId)) {
+            throw new BizException(ErrorCode.FORBIDDEN, "只能操作自己的账号");
+        }
         accountCmdFacade.updateStatus(accountId, request.getStatus());
         return ApiResponse.success();
     }

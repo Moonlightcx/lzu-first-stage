@@ -6,6 +6,12 @@ import com.xingyun.training.user.client.request.UpdateSellerRequest;
 import com.xingyun.training.user.client.response.SellerResponse;
 import org.springframework.stereotype.Service;
 
+/**
+ * <p> @description 写操作门面。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class SellerCmdFacadeImpl implements SellerCmdFacade {
 

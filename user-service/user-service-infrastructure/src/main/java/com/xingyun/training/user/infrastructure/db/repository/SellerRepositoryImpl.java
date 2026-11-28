@@ -10,6 +10,12 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+/**
+ * <p> @description 仓储实现。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Repository
 public class SellerRepositoryImpl implements SellerRepository {
 

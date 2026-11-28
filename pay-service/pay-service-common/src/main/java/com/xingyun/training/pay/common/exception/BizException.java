@@ -2,6 +2,12 @@ package com.xingyun.training.pay.common.exception;
 
 import com.xingyun.training.pay.common.api.ErrorCode;
 
+/**
+ * <p> @description 业务异常。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public class BizException extends RuntimeException {
     private final int code;
     public BizException(ErrorCode errorCode) { super(errorCode.getMessage()); this.code = errorCode.getCode(); }

@@ -9,6 +9,12 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.io.IOException;
 
+/**
+ * <p> @description 登录 token 拦截器：校验 Bearer token 并写入上下文。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Component
 public class TokenInterceptor implements HandlerInterceptor {
 

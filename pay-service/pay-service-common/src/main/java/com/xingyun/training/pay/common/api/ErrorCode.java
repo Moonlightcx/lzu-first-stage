@@ -1,5 +1,11 @@
 package com.xingyun.training.pay.common.api;
 
+/**
+ * <p> @description 错误码。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public enum ErrorCode {
     SUCCESS(0, "成功"),
     PARAM_ERROR(400, "参数错误"),

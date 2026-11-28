@@ -6,6 +6,12 @@ import com.xingyun.training.user.domain.model.account.Account;
 import com.xingyun.training.user.domain.model.account.Password;
 import com.xingyun.training.user.infrastructure.db.entity.AccountPO;
 
+/**
+ * <p> @description PO 转换器。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public final class AccountPOConverter {
 
     private AccountPOConverter() {

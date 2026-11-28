@@ -8,6 +8,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Consumer;
 
+/**
+ * <p> @description 领域门面，编排领域能力。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class SellerDomainFacadeImpl implements SellerDomainFacade {
 

@@ -14,6 +14,12 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * <p> @description 仓储实现。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Repository
 public class AccountRepositoryImpl implements AccountRepository {
 
@@ -23,6 +29,9 @@ public class AccountRepositoryImpl implements AccountRepository {
         this.accountMapper = accountMapper;
     }
 
+    /**
+     * 登录/注册校验用：按 account 唯一键查询。
+     */
     @Override
     public Optional<Account> findByAccount(String account) {
         AccountPO po = accountMapper.selectOne(new LambdaQueryWrapper<AccountPO>()
@@ -35,6 +44,9 @@ public class AccountRepositoryImpl implements AccountRepository {
         return Optional.ofNullable(accountMapper.selectById(id)).map(AccountPOConverter::toDomain);
     }
 
+    /**
+     * 分页：account/name 模糊查询，status 精确过滤。
+     */
     @Override
     public PageResult<Account> page(int page, int size, String keyword, Integer status) {
         LambdaQueryWrapper<AccountPO> wrapper = new LambdaQueryWrapper<>();
@@ -50,6 +62,9 @@ public class AccountRepositoryImpl implements AccountRepository {
         return PageResult.of(list, result.getTotal(), page, size);
     }
 
+    /**
+     * 新增/更新账号；新增时补创建时间、更新时间和版本号。
+     */
     @Override
     public Account save(Account account) {
         AccountPO po = AccountPOConverter.toPO(account);
@@ -70,11 +85,26 @@ public class AccountRepositoryImpl implements AccountRepository {
         return account;
     }
 
+    /**
+     * 只更新 status 字段，避免整对象覆盖。
+     */
     @Override
     public void updateStatus(Long id, UserStatus status) {
         AccountPO po = new AccountPO();
         po.setId(id);
         po.setStatus(status.getCode());
+        po.setUpdatedAt(System.currentTimeMillis());
+        accountMapper.updateById(po);
+    }
+
+    /**
+     * 只更新 password_hash 字段。
+     */
+    @Override
+    public void updatePassword(Long id, String passwordHash) {
+        AccountPO po = new AccountPO();
+        po.setId(id);
+        po.setPasswordHash(passwordHash);
         po.setUpdatedAt(System.currentTimeMillis());
         accountMapper.updateById(po);
     }

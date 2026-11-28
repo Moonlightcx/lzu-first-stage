@@ -11,6 +11,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * <p> @description Web/异常配置。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

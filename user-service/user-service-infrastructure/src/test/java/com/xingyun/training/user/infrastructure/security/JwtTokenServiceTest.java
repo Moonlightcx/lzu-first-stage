@@ -5,6 +5,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * <p> @description 单元测试：JwtTokenServiceTest。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 class JwtTokenServiceTest {
 
     private final JwtTokenService tokenService =

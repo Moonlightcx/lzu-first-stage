@@ -2,6 +2,12 @@ package com.xingyun.training.product.common.exception;
 
 import com.xingyun.training.product.common.api.ErrorCode;
 
+/**
+ * <p> @description 业务异常。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public class BizException extends RuntimeException {
     private final int code;
 

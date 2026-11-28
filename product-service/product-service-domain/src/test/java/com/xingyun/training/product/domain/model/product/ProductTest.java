@@ -7,6 +7,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * <p> @description 单元测试：ProductTest。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 class ProductTest {
 
     @Test

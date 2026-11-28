@@ -4,6 +4,12 @@ import com.xingyun.training.user.common.model.UserStatus;
 import com.xingyun.training.user.domain.model.seller.Seller;
 import com.xingyun.training.user.infrastructure.db.entity.SellerPO;
 
+/**
+ * <p> @description PO 转换器。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public final class SellerPOConverter {
 
     private SellerPOConverter() {

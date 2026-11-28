@@ -4,6 +4,12 @@ import com.xingyun.training.product.domain.model.product.Sku;
 
 import java.util.Optional;
 
+/**
+ * <p> @description SKU 仓储接口。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public interface SkuRepository {
     Optional<Sku> findById(Long id);
     Sku save(Sku sku);

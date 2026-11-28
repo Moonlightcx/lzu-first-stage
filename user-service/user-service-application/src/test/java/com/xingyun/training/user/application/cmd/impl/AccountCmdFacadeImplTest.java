@@ -20,6 +20,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/**
+ * <p> @description 单元测试：AccountCmdFacadeImplTest。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 class AccountCmdFacadeImplTest {
 
     private final AccountDomainFacade accountDomainFacade = mock(AccountDomainFacade.class);

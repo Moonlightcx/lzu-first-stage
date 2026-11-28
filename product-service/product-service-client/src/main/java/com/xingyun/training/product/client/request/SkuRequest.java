@@ -4,6 +4,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/**
+ * <p> @description 请求参数。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 public class SkuRequest {
     private String spec;

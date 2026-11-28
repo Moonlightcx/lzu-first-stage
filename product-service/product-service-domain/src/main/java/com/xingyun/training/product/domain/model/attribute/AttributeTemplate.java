@@ -6,6 +6,12 @@ import lombok.EqualsAndHashCode;
 
 import java.util.List;
 
+/**
+ * <p> @description 属性模板聚合根。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class AttributeTemplate extends BaseEntity {

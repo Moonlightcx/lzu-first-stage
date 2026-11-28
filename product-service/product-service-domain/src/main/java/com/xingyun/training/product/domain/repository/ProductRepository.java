@@ -6,6 +6,12 @@ import com.xingyun.training.product.domain.model.product.Product;
 
 import java.util.Optional;
 
+/**
+ * <p> @description 商品仓储接口。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public interface ProductRepository {
     Optional<Product> findById(Long id);
     PageResult<Product> page(int page, int size, String keyword, ProductStatus status);

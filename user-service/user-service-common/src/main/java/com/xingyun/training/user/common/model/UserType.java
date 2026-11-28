@@ -1,5 +1,11 @@
 package com.xingyun.training.user.common.model;
 
+/**
+ * <p> @description 用户角色枚举。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public enum UserType {
     BUYER,
     SELLER;

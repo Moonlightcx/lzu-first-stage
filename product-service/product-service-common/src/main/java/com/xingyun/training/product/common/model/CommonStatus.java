@@ -1,5 +1,11 @@
 package com.xingyun.training.product.common.model;
 
+/**
+ * <p> @description 通用启停枚举。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public enum CommonStatus {
     ENABLED(1),
     DISABLED(0);

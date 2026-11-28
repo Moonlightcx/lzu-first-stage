@@ -11,6 +11,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * <p> @description 订单对外 Facade：下单/查询/取消。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @FeignClient(name = "pay-service", contextId = "orderFacade")
 public interface OrderFacade {
 

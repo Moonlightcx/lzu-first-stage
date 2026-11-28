@@ -17,6 +17,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+/**
+ * <p> @description 仓储实现。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Repository
 public class BuyerRepositoryImpl implements BuyerRepository {
 
@@ -73,12 +79,30 @@ public class BuyerRepositoryImpl implements BuyerRepository {
         return buyer;
     }
 
+    /**
+     * 用 consumer 显式指定要更新的字段；这里先加载领域对象，修改后回写。
+     */
     @Override
     public void update(Long id, Consumer<Buyer> consumer) {
-        Buyer buyer = findById(id).orElseThrow(() -> new BizException(ErrorCode.BUYER_NOT_FOUND));
-        consumer.accept(buyer);
-        BuyerPO po = BuyerPOConverter.toPO(buyer);
+        Buyer before = findById(id).orElseThrow(() -> new BizException(ErrorCode.BUYER_NOT_FOUND));
+        Buyer after = BuyerPOConverter.toDomain(BuyerPOConverter.toPO(before));
+        consumer.accept(after);
+
+        // 只 set 发生变化的字段，避免把未修改字段一起覆盖
+        BuyerPO po = new BuyerPO();
         po.setId(id);
+        if (!java.util.Objects.equals(before.getName(), after.getName())) {
+            po.setName(after.getName());
+        }
+        if (!java.util.Objects.equals(before.getPhone(), after.getPhone())) {
+            po.setPhone(after.getPhone());
+        }
+        if (!java.util.Objects.equals(before.getCooperationStatus(), after.getCooperationStatus())) {
+            po.setCooperationStatus(after.getCooperationStatus());
+        }
+        if (!java.util.Objects.equals(before.getStatus(), after.getStatus())) {
+            po.setStatus(after.getStatus() == null ? null : after.getStatus().getCode());
+        }
         po.setUpdatedAt(System.currentTimeMillis());
         buyerMapper.updateById(po);
     }

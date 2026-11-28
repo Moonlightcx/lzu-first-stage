@@ -8,6 +8,12 @@ import lombok.Data;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * <p> @description 请求参数。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 public class ProductCreateRequest {
     @NotBlank(message = "商品名不能为空")

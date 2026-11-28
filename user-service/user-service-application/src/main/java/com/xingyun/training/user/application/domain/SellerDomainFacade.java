@@ -6,6 +6,12 @@ import com.xingyun.training.user.domain.model.seller.Seller;
 
 import java.util.function.Consumer;
 
+/**
+ * <p> @description 领域门面，编排领域能力。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public interface SellerDomainFacade {
 
     Seller create(Seller seller);

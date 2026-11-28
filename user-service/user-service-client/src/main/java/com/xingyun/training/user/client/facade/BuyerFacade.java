@@ -15,6 +15,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+/**
+ * <p> @description 买家对外 Facade：HTTP/Feign 契约。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @FeignClient(name = "user-service", contextId = "buyerFacade")
 public interface BuyerFacade {
 

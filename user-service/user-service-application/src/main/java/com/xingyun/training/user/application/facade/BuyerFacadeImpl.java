@@ -16,6 +16,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * <p> @description Facade 实现，暴露 HTTP/Feign 契约。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @RestController
 public class BuyerFacadeImpl implements BuyerFacade {
 

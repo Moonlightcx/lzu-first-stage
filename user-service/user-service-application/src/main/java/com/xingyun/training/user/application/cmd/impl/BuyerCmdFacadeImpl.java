@@ -19,6 +19,12 @@ import com.xingyun.training.user.domain.service.PasswordHasher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * <p> @description 写操作门面。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
 
@@ -34,6 +40,9 @@ public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
         this.passwordHasher = passwordHasher;
     }
 
+    /**
+     * 注册买家：同一事务内创建 account（BUYER）+ buyer。
+     */
     @Override
     @Transactional
     public BuyerResponse register(RegisterBuyerRequest request) {

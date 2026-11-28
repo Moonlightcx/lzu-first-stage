@@ -20,6 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * <p> @description Facade 实现，暴露 HTTP/Feign 契约。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @RestController
 public class ProductFacadeImpl implements ProductFacade {
 

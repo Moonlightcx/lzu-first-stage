@@ -6,6 +6,12 @@ import com.xingyun.training.pay.domain.model.order.Order;
 
 import java.util.Optional;
 
+/**
+ * <p> @description 订单仓储接口。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 public interface OrderRepository {
     Optional<Order> findByOrderNo(String orderNo);
     PageResult<Order> page(Long buyerId, int page, int size, OrderStatus status);

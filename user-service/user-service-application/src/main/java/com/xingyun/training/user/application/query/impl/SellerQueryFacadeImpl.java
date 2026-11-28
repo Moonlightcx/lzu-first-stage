@@ -5,6 +5,12 @@ import com.xingyun.training.user.client.response.SellerResponse;
 import com.xingyun.training.user.common.api.PageResult;
 import org.springframework.stereotype.Service;
 
+/**
+ * <p> @description 读操作门面。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Service
 public class SellerQueryFacadeImpl implements SellerQueryFacade {
 

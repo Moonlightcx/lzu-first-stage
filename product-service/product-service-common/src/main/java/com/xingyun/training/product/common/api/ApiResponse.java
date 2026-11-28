@@ -4,6 +4,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * <p> @description 统一响应结构。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
