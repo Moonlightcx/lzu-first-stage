@@ -1,0 +1,144 @@
+# 第一阶段后端训练 · 用户服务（user-service）
+
+Java 21 + Spring Boot 3.2.12 + Spring Cloud 2023.0.3 + Spring Cloud Alibaba 2023.0.3.2 + MyBatis-Plus 3.5.7。  
+已剥离 xyboot / bigbang basic 组件；保留 DDD 模块、Facade、Repository、Converter、Token 拦截器的结构。
+
+> 文档：[PRD](docs/PRD.md) · [技术方案](docs/TECH.md) · [课程课件](../course/lessons/01-用户域.md)
+
+## 1. 启动
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+export PATH=$JAVA_HOME/bin:$PATH
+mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run
+```
+
+默认使用 H2 内存库，无需 MySQL/Nacos：
+
+- Swagger：http://localhost:8081/swagger-ui.html
+- H2 Console：http://localhost:8081/h2-console
+- Health：http://localhost:8081/actuator/health
+
+MySQL：
+
+```bash
+mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring-boot.run.profiles=mysql
+```
+
+Nacos（可选）：
+
+```bash
+mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring-boot.run.profiles=nacos
+```
+
+## 2. 模块
+
+| 模块 | 放什么 |
+|---|---|
+| user-service-client | AccountFacade / BuyerFacade / SellerFacade + Request/Response |
+| user-service-common | ApiResponse、PageResult、ErrorCode、DTO、枚举 |
+| user-service-domain | Account / Buyer / Seller 聚合、Repository 接口、DomainService、PasswordHasher |
+| user-service-application | FacadeImpl、Cmd/Query、DomainFacade、Converter、Token、拦截器 |
+| user-service-infrastructure | PO、Mapper、RepositoryImpl、BCrypt、JWT |
+| user-service-infrastructure-port | 预留 RPC/Proxy（本域暂空） |
+| user-service-server | 启动类、application.yml、schema.sql |
+
+## 3. 接口
+
+### 账号
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|---|---|---|---|
+| POST | /api/accounts/create | 创建账号 | 是 |
+| POST | /api/accounts/login | 登录 | 否 |
+| POST | /api/accounts/logout | 登出 | 是 |
+| GET | /api/accounts/me | 当前账号 | 是 |
+| GET | /api/accounts/{accountId} | 账号详情 | 是 |
+| GET | /api/accounts/page | 账号分页 | 是 |
+| PUT | /api/accounts/{accountId}/status | 启停 | 是 |
+| PUT | /api/accounts/{accountId}/password | 改密 | 是 |
+
+### 买家 / 卖家
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|---|---|---|---|
+| POST | /api/buyers/register | 注册买家 | 否 |
+| GET | /api/buyers/me | 当前买家 | 是 |
+| GET | /api/buyers/{buyerId} | 买家详情 | 是 |
+| GET | /api/buyers/page | 买家分页 | 是 |
+| PUT | /api/buyers/{buyerId} | 修改买家 | 是 |
+| PUT | /api/buyers/{buyerId}/status | 启停买家 | 是 |
+| POST | /api/sellers/register | 注册卖家 | 否 |
+| GET | /api/sellers/me | 当前卖家 | 是 |
+| GET | /api/sellers/{sellerId} | 卖家详情 | 是 |
+| GET | /api/sellers/page | 卖家分页 | 是 |
+| PUT | /api/sellers/{sellerId} | 修改卖家 | 是 |
+| PUT | /api/sellers/{sellerId}/status | 启停卖家 | 是 |
+
+## 4. 已给 / 第一周作业
+
+### 已给（可直接参考）
+
+- client 下 AccountFacade、BuyerFacade、SellerFacade 全部接口定义。
+- 账号/买家的 Request/Response。
+- 登录（AccountCmdFacadeImpl.login）、注册买家（BuyerCmdFacadeImpl.register）、当前用户（AccountQueryFacadeImpl.me、BuyerQueryFacadeImpl.me）的关键实现。
+- JWT 签发/解析、TokenInterceptor、BCryptPasswordHasher。
+- Account/Buyer 的 PO、Mapper、RepositoryImpl、Converter。
+- H2 启动 + schema.sql + Swagger。
+
+### 第一周作业（TODO）
+
+| 文件 | 要补什么 |
+|---|---|
+| AccountCmdFacadeImpl | changePassword、updateStatus |
+| AccountQueryFacadeImpl | detail、page |
+| BuyerCmdFacadeImpl | update、updateStatus |
+| BuyerQueryFacadeImpl | detail、page |
+| SellerDomainService | create |
+| SellerDomainFacadeImpl | create/getById/getByAccountId/update/updateStatus/page |
+| SellerRepositoryImpl | findById/findByAccountId/page/save/update/updateStatus |
+| SellerCmdFacadeImpl | register/update/updateStatus |
+| SellerQueryFacadeImpl | me/detail/page |
+| 单测 | 注册买家、登录、卖家注册、token 拦截 |
+
+### 作业验收
+
+- 登录 → /me → 注册买家 → 查买家 → 注册卖家 → 查卖家，全链路 curl 通。
+- 卖家注册要同时创建 account（role=SELLER）和 seller，同一事务。
+- 重复账号/手机号返回 409；无 token 返回 401；禁用账号 403。
+- `mvn test` 通过。
+
+## 5. 测试
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+export PATH=$JAVA_HOME/bin:$PATH
+mvn -f user-service/pom.xml test
+```
+
+已给两个示例测试：JwtTokenServiceTest、BCryptPasswordHasherTest；contextLoads 用于检查 Spring 上下文。
+
+## 6. curl 示例
+
+```bash
+# 注册买家
+curl -X POST http://localhost:8081/api/buyers/register \
+  -H 'Content-Type: application/json' \
+  -d '{"account":"buyer01","password":"123456","name":"张三","phone":"13800000001"}'
+
+# 登录
+curl -X POST http://localhost:8081/api/accounts/login \
+  -H 'Content-Type: application/json' \
+  -d '{"account":"buyer01","password":"123456"}'
+
+# 当前买家（替换 token）
+curl http://localhost:8081/api/buyers/me \
+  -H 'Authorization: Bearer <token>'
+```
+
+## 7. 说明
+
+- 包名使用 com.xingyun.training.user，避免和生产 user-service 冲突。
+- 生产版的 xyboot、bigbang basic、foco、MapStruct、RocketMQ、XXL-Job 已全部移除。
+- 第一阶段不引 MQ/Job/分布式锁/Seata；支付域用本地事务 + 补偿。
+- 每周五从学员 PR 中选 1–2 个合入 main；下周从 main 拉分支，复用已合并的接口。

@@ -1,0 +1,261 @@
+# 【技术方案】第一阶段训练 用户服务 V1.0
+
+## 文档变更日志
+
+| 日期 | 版本 | 改动人 | 内容 |
+|---|---|---|---|
+| 2026-11-28 | 1.0.0 | 训练项目组 | 初始化 |
+
+## 1. 术语
+
+| 术语 | 说明 |
+|---|---|
+| Account | 账号聚合根，承载登录信息、角色、状态 |
+| Buyer | 买家聚合根，关联 accountId |
+| Seller | 卖家聚合根，关联 accountId |
+| Password | 密码值对象，保存 BCrypt hash |
+| Token | JWT，登录后签发，后续接口校验 |
+
+## 2. 需求与范围
+
+- 账号：创建、登录、当前用户、详情、分页、启停、改密。
+- 买家：注册、当前、详情、分页、修改、启停。
+- 卖家：注册、当前、详情、分页、修改、启停。
+- 鉴权：登录/注册放行，其余接口校验 token。
+- 不做：地址、会员、RBAC、短信、第三方登录。
+
+## 3. 用例
+
+| 角色 | 用例 |
+|---|---|
+| 买家 | 注册、登录、查看自己、修改资料 |
+| 卖家 | 注册、登录、查看自己、修改资料 |
+| 运营 | 查账号/买家/卖家、启停账号 |
+
+## 4. 领域模型
+
+### 4.1 聚合划分
+
+| 聚合根 | 内部对象 | 职责 |
+|---|---|---|
+| Account | Password（VO） | 登录、角色、状态、改密 |
+| Buyer | 无（基础字段） | 买家资料、合作状态 |
+| Seller | 无（基础字段） | 卖家资料、店铺名 |
+
+### 4.2 关键不变性
+
+- account 全局唯一；phone 唯一。
+- 密码只存 BCrypt hash，不存明文。
+- 禁用账号不能登录；禁用买家/卖家不能下单/发布。
+- Buyer/Seller 必须关联一个已存在 Account。
+- 角色只能是 BUYER / SELLER。
+
+### 4.3 状态
+
+- AccountStatus：1 启用、0 禁用。
+- Buyer/SellerStatus：1 启用、0 禁用。
+- 买家合作状态 cooperationStatus：1 合作中、2 终止。
+
+## 5. 表结构
+
+### account
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | bigint | 主键，自增 |
+| account | varchar(64) | 登录账号，唯一 |
+| password_hash | varchar(100) | BCrypt |
+| name | varchar(64) | 名称 |
+| phone | varchar(32) | 手机号，唯一 |
+| status | tinyint | 1/0 |
+| role | varchar(16) | BUYER/SELLER |
+| created_at | bigint | 创建时间 |
+| updated_at | bigint | 更新时间 |
+| version | int | 版本号 |
+
+索引：uk_account(account)、uk_phone(phone)。
+
+### buyer
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | bigint | 主键 |
+| account_id | bigint | 账号 id，唯一 |
+| name | varchar(64) | 姓名 |
+| phone | varchar(32) | 手机号 |
+| status | tinyint | 1/0 |
+| cooperation_status | int | 1 合作中/2 终止 |
+| created_at / updated_at | bigint | 时间 |
+| version | int | 版本号 |
+
+索引：uk_account_id(account_id)。
+
+### seller
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id | bigint | 主键 |
+| account_id | bigint | 账号 id，唯一 |
+| name | varchar(64) | 姓名 |
+| phone | varchar(32) | 手机号 |
+| shop_name | varchar(128) | 店铺名 |
+| status | tinyint | 1/0 |
+| created_at / updated_at | bigint | 时间 |
+| version | int | 版本号 |
+
+索引：uk_account_id(account_id)。
+
+## 6. 时序
+
+### 6.1 登录
+
+    Client → AccountFacade.login
+      → AccountCmdFacade.login
+        → AccountDomainFacade.getByAccount
+          → AccountRepository.findByAccount
+        → Account.verifyPassword(BCrypt)
+        → TokenService.issue(LoginUser)
+      ← LoginResponse(token, accountId, role, name)
+
+### 6.2 注册买家
+
+    Client → BuyerFacade.register
+      → BuyerCmdFacade.register（@Transactional）
+        → AccountRepository.existsByAccount
+        → AccountRepository.save（BCrypt）
+        → BuyerRepository.save（accountId）
+      ← BuyerResponse
+
+### 6.3 当前用户
+
+    Client（Bearer token）→ TokenInterceptor
+      → TokenService.parse → UserContext
+      → AccountQueryFacade.me → AccountRepository.findById
+
+## 7. 接口设计
+
+### 账号
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|---|---|---|---|
+| POST | /api/accounts/create | 创建账号 | 是 |
+| POST | /api/accounts/login | 密码登录 | 否 |
+| GET | /api/accounts/me | 当前账号 | 是 |
+| GET | /api/accounts/{id} | 账号详情 | 是 |
+| GET | /api/accounts/page | 账号分页 | 是 |
+| PUT | /api/accounts/{id}/status | 启停 | 是 |
+| PUT | /api/accounts/{id}/password | 改密 | 是 |
+| POST | /api/accounts/logout | 登出（无状态，返回成功） | 是 |
+
+### 买家 / 卖家
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|---|---|---|---|
+| POST | /api/buyers/register | 注册买家 | 否 |
+| GET | /api/buyers/me | 当前买家 | 是 |
+| GET | /api/buyers/{id} | 买家详情 | 是 |
+| GET | /api/buyers | 买家分页 | 是 |
+| PUT | /api/buyers/{id} | 修改买家 | 是 |
+| PUT | /api/buyers/{id}/status | 启停买家 | 是 |
+| POST | /api/sellers/register | 注册卖家 | 否 |
+| GET | /api/sellers/me | 当前卖家 | 是 |
+| GET | /api/sellers/{id} | 卖家详情 | 是 |
+| GET | /api/sellers | 卖家分页 | 是 |
+| PUT | /api/sellers/{id} | 修改卖家 | 是 |
+| PUT | /api/sellers/{id}/status | 启停卖家 | 是 |
+
+## 8. 关键方案
+
+### 8.1 密码
+
+- BCryptPasswordEncoder（strength 10）。
+- 领域层只依赖 PasswordHasher 接口；实现放 infrastructure。
+- 不返回密码 hash；日志不打印密码。
+
+### 8.2 Token
+
+- JWT HS256；claims：accountId、userId、role、name、exp。
+- secret 放 application.yml / Nacos；至少 32 字节。
+- TokenService 接口在 application；JwtTokenService 实现在 infrastructure。
+- TokenInterceptor 校验 Authorization: Bearer；白名单：登录、注册、健康检查、Swagger、H2 console。
+- UserContext 使用 ThreadLocal，afterCompletion 清理。
+
+### 8.3 事务
+
+- 注册买家/卖家：Account 与 Buyer/Seller 同一事务；用 @Transactional。
+- 账号已存在先查一次，DB 唯一索引兜底。
+- 不做分布式事务；本服务只有一个库。
+
+### 8.4 唯一性
+
+- account.account 唯一索引；account.phone 唯一索引。
+- buyer.account_id / seller.account_id 唯一索引。
+- 捕获 DuplicateKeyException 转 409。
+
+### 8.5 Nacos
+
+- 默认关闭（local profile 直接启动）。
+- nacos profile 开启注册：spring.cloud.nacos.discovery.enabled=true。
+- 无网关；接口直连 8081。
+
+## 9. 错误码
+
+| code | 说明 |
+|---|---|
+| 0 | 成功 |
+| 400 | 参数错误 |
+| 401 | 未登录/token 无效/账号密码错误 |
+| 403 | 账号/买家/卖家禁用 |
+| 404 | 资源不存在 |
+| 409 | 账号/手机号/买家/卖家已存在、状态冲突 |
+| 500 | 系统异常 |
+| 1001 | 账号已存在 |
+| 1002 | 登录失败 |
+| 1003 | 账号禁用 |
+| 2001 | 买家不存在 |
+| 3001 | 卖家不存在 |
+
+## 10. 测试
+
+- 单元：PasswordHasher、JwtTokenService、AccountDomainService。
+- 集成：注册买家（账号+买家落库）、登录成功/失败、token 拦截、分页。
+- 覆盖率：第一阶段目标行 70%/分支 50%，收口 80%/60%。
+- 一条命令：mvn test。
+
+## 11. 发布与回滚
+
+- 本地/H2 直接启动；MySQL 用 application-mysql.yml。
+- 初始化脚本：src/main/resources/schema.sql。
+- 回滚：只加不删；表结构变更向后兼容；代码回滚到上一 tag。
+- 观察：启动日志、/actuator/health、登录接口。
+
+## 12. 工作量
+
+| 项 | 人日 |
+|---|---|
+| 账号接口 + 登录 + token | 2 |
+| 买家接口 + 注册事务 | 1.5 |
+| 卖家接口 | 1.5 |
+| 测试 + 文档 | 1 |
+| 合计 | 6 |
+
+## 13. 代码结构（已初始化）
+
+    user-service
+    ├── user-service-client       Facade + Request/Response
+    ├── user-service-common       ApiResponse/ErrorCode/DTO/枚举
+    ├── user-service-domain       Account/Buyer/Seller + Repository + DomainService
+    ├── user-service-application  FacadeImpl/Cmd/Query/DomainFacade/Converter/Token
+    ├── user-service-infrastructure PO/Mapper/RepositoryImpl/JWT/BCrypt
+    ├── user-service-infrastructure-port 预留 RPC/Proxy（本域暂空）
+    └── user-service-server       启动类 + application.yml + schema.sql
+
+## 14. 第一周作业边界
+
+- 已给：账号 + 买家的全部接口定义；登录、注册买家、当前用户/详情的实现示例；JWT、BCrypt、token 拦截器。
+- 待补：
+  - 账号：改密、登出、分页、启停的完整实现（部分已给骨架）。
+  - 买家：修改、启停、分页的完整实现（部分已给骨架）。
+  - 卖家：Seller 聚合、Repository、Cmd/Query/DomainFacade、FacadeImpl 全部实现。
+  - 对应单测。
+- 验收：Swagger/curl 可完成登录 → 当前用户 → 注册买家 → 查买家 → 注册卖家 → 查卖家。
