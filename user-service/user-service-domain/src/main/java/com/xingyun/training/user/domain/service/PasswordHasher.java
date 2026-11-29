@@ -7,7 +7,9 @@ package com.xingyun.training.user.domain.service;
  * @date : 2026-11-28
  **/
 public interface PasswordHasher {
+    /** 加密密码。 */
     String encode(String raw);
+    /** 校验密码。 */
 
     boolean matches(String raw, String hash);
 }

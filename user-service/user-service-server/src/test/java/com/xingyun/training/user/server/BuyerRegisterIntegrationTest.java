@@ -76,6 +76,8 @@ class BuyerRegisterIntegrationTest {
         JsonNode meBody = objectMapper.readTree(meResponse.getBody());
         assertEquals(0, meBody.path("code").asInt());
         assertEquals("张三", meBody.path("data").path("name").asText());
+        assertEquals(loginBody.path("data").path("accountId").asLong(),
+                meBody.path("data").path("accountId").asLong());
     }
 
     private String url(String path) {

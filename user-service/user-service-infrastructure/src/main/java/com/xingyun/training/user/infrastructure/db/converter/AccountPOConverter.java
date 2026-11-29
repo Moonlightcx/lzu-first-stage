@@ -1,49 +1,70 @@
 package com.xingyun.training.user.infrastructure.db.converter;
 
-import com.xingyun.training.user.common.model.UserStatus;
-import com.xingyun.training.user.common.model.UserType;
-import com.xingyun.training.user.domain.model.account.Account;
-import com.xingyun.training.user.domain.model.account.Password;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.common.enums.account.UserTypeEnum;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
 import com.xingyun.training.user.infrastructure.db.entity.AccountPO;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 /**
- * <p> @description PO 转换器。
+ * <p> @description 账号 Domain <-> PO 转换器（MapStruct）。
+ * <p> 密码/手机号/枚举通过 default 方法转换，避免在表达式里引用生成方法的参数名。
  *
  * @author : 训练项目组
- * @date : 2026-11-28
+ * @date : 2026-11-29
  **/
-public final class AccountPOConverter {
+@Mapper(componentModel = "spring")
+public interface AccountPOConverter {
 
-    private AccountPOConverter() {
+    /** 转换为 PO。 */
+    @Mapping(target = "account", source = "accountInfo.account")
+    @Mapping(target = "passwordHash", source = "accountInfo.password.hash")
+    @Mapping(target = "name", source = "accountInfo.name")
+    @Mapping(target = "phone", source = "accountInfo.phone.value")
+    @Mapping(target = "status", source = "accountInfo.status")
+    @Mapping(target = "role", source = "accountInfo.role")
+    AccountPO toPO(Account account);
+
+    /** 转换为领域对象。 */
+    @Mapping(target = "accountInfo.accountId", source = "id")
+    @Mapping(target = "accountInfo.account", source = "account")
+    @Mapping(target = "accountInfo.password", source = "passwordHash")
+    @Mapping(target = "accountInfo.name", source = "name")
+    @Mapping(target = "accountInfo.phone", source = "phone")
+    @Mapping(target = "accountInfo.status", source = "status")
+    @Mapping(target = "accountInfo.role", source = "role")
+    Account toDomain(AccountPO po);
+    /** toPassword。 */
+
+    default Password toPassword(String hash) {
+        return hash == null ? null : Password.of(hash);
     }
+    /** toPhone。 */
 
-    public static AccountPO toPO(Account account) {
-        AccountPO po = new AccountPO();
-        po.setId(account.getId());
-        po.setAccount(account.getAccount());
-        po.setPasswordHash(account.getPassword() == null ? null : account.getPassword().getHash());
-        po.setName(account.getName());
-        po.setPhone(account.getPhone());
-        po.setStatus(account.getStatus() == null ? null : account.getStatus().getCode());
-        po.setRole(account.getRole() == null ? null : account.getRole().name());
-        po.setCreatedAt(account.getCreatedAt());
-        po.setUpdatedAt(account.getUpdatedAt());
-        po.setVersion(account.getVersion());
-        return po;
+    default Phone toPhone(String phone) {
+        return phone == null ? null : Phone.of(phone);
     }
+    /** toStatus。 */
 
-    public static Account toDomain(AccountPO po) {
-        Account account = new Account();
-        account.setId(po.getId());
-        account.setAccount(po.getAccount());
-        account.setPassword(Password.of(po.getPasswordHash()));
-        account.setName(po.getName());
-        account.setPhone(po.getPhone());
-        account.setStatus(UserStatus.from(po.getStatus()));
-        account.setRole(po.getRole() == null ? null : UserType.valueOf(po.getRole()));
-        account.setCreatedAt(po.getCreatedAt());
-        account.setUpdatedAt(po.getUpdatedAt());
-        account.setVersion(po.getVersion());
-        return account;
+    default UserStatusEnum toStatus(Integer code) {
+        return UserStatusEnum.from(code);
+    }
+    /** fromStatus。 */
+
+    default Integer fromStatus(UserStatusEnum status) {
+        return status == null ? null : status.getCode();
+    }
+    /** toRole。 */
+
+    default UserTypeEnum toRole(String role) {
+        return role == null ? null : UserTypeEnum.valueOf(role);
+    }
+    /** fromRole。 */
+
+    default String fromRole(UserTypeEnum role) {
+        return role == null ? null : role.name();
     }
 }

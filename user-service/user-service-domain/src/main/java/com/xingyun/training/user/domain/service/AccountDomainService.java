@@ -1,11 +1,13 @@
 package com.xingyun.training.user.domain.service;
 
-import com.xingyun.training.user.common.api.ErrorCode;
 import com.xingyun.training.user.common.exception.BizException;
-import com.xingyun.training.user.domain.model.account.Account;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
 
 /**
- * <p> @description 账号领域服务：账号规范化、登录校验。
+ * <p> @description 账号领域服务：账号规范化、登录校验、密码修改（充血方法集中在这里）。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -20,9 +22,37 @@ public final class AccountDomainService {
      */
     public static String normalizeAccount(String account) {
         if (account == null || account.isBlank()) {
-            throw new BizException(ErrorCode.PARAM_ERROR, "账号不能为空");
+            throw new BizException(UserServiceErrorCode.PARAM_ERROR, "账号不能为空");
         }
         return account.trim();
+    }
+
+    /**
+     * 启用账号校验。
+     */
+    public static void assertEnabled(Account account) {
+        AccountInfo info = account.getAccountInfo();
+        if (info == null || info.getStatus() == com.xingyun.training.user.common.enums.account.UserStatusEnum.DISABLED) {
+            throw new BizException(UserServiceErrorCode.ACCOUNT_DISABLED);
+        }
+    }
+
+    /**
+     * 校验明文密码；不匹配时抛 LOGIN_FAILED。
+     */
+    public static void verifyPassword(Account account, String raw, PasswordHasher hasher) {
+        AccountInfo info = account.getAccountInfo();
+        Password password = info == null ? null : info.getPassword();
+        if (password == null || !password.matches(raw, hasher)) {
+            throw new BizException(UserServiceErrorCode.LOGIN_FAILED);
+        }
+    }
+
+    /**
+     * 修改密码：只保存 hash，不保存明文。
+     */
+    public static void changePassword(Account account, String raw, PasswordHasher hasher) {
+        account.getAccountInfo().setPassword(Password.of(hasher.encode(raw)));
     }
 
     /**
@@ -30,9 +60,9 @@ public final class AccountDomainService {
      */
     public static void checkLogin(Account account, String rawPassword, PasswordHasher hasher) {
         if (account == null) {
-            throw new BizException(ErrorCode.LOGIN_FAILED);
+            throw new BizException(UserServiceErrorCode.LOGIN_FAILED);
         }
-        account.assertEnabled();
-        account.verifyPassword(rawPassword, hasher);
+        assertEnabled(account);
+        verifyPassword(account, rawPassword, hasher);
     }
 }

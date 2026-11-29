@@ -1,43 +1,52 @@
 package com.xingyun.training.user.application.converter;
 
-import com.xingyun.training.user.client.response.BuyerResponse;
-import com.xingyun.training.user.common.dto.BuyerDTO;
+import com.xingyun.training.user.client.domain.response.buyer.BuyerResponse;
+import com.xingyun.training.user.common.domain.dto.buyer.BuyerDTO;
 import com.xingyun.training.user.common.util.MaskUtil;
-import com.xingyun.training.user.domain.model.buyer.Buyer;
+import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 /**
- * <p> @description 买家对象转换器：Domain -> DTO/VO。
+ * <p> @description 买家对象转换器：Domain -> DTO/Response，手机号脱敏。
  *
  * @author : 训练项目组
- * @date : 2026-11-28
+ * @date : 2026-11-29
  **/
-public final class BuyerConverter {
+@Mapper(componentModel = "spring")
+public interface BuyerConverter {
 
-    private BuyerConverter() {
+    /** 转换为 Response。 */
+    @Mapping(target = "buyerId", source = "id")
+    @Mapping(target = "accountId", source = "accountInfo.accountId")
+    @Mapping(target = "name", source = "buyerInfo.name")
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "cooperationStatus", source = "buyerInfo.cooperationStatus")
+    BuyerResponse toResponse(Buyer buyer);
+
+    /** 转换为 DTO。 */
+    @Mapping(target = "buyerId", source = "id")
+    @Mapping(target = "accountId", source = "accountInfo.accountId")
+    @Mapping(target = "name", source = "buyerInfo.name")
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "cooperationStatus", source = "buyerInfo.cooperationStatus")
+    BuyerDTO toDTO(Buyer buyer);
+
+    /** 补齐 Response 的脱敏/枚举字段。 */
+    @AfterMapping
+    default void fillResponse(Buyer buyer, @MappingTarget BuyerResponse response) {
+        response.setPhone(MaskUtil.maskPhone(buyer.getBuyerInfo().getPhone()));
+        response.setStatus(buyer.getBuyerInfo().getStatus() == null ? null : buyer.getBuyerInfo().getStatus().getCode());
     }
 
-    /**
-     * Domain -> Response；手机号脱敏。
-     */
-    public static BuyerResponse toResponse(Buyer buyer) {
-        BuyerResponse response = new BuyerResponse();
-        response.setBuyerId(buyer.getId());
-        response.setAccountId(buyer.getAccountId());
-        response.setName(buyer.getName());
-        response.setPhone(MaskUtil.maskPhone(buyer.getPhone()));
-        response.setStatus(buyer.getStatus() == null ? null : buyer.getStatus().getCode());
-        response.setCooperationStatus(buyer.getCooperationStatus());
-        return response;
-    }
-
-    public static BuyerDTO toDTO(Buyer buyer) {
-        BuyerDTO dto = new BuyerDTO();
-        dto.setBuyerId(buyer.getId());
-        dto.setAccountId(buyer.getAccountId());
-        dto.setName(buyer.getName());
-        dto.setPhone(MaskUtil.maskPhone(buyer.getPhone()));
-        dto.setStatus(buyer.getStatus() == null ? null : buyer.getStatus().getCode());
-        dto.setCooperationStatus(buyer.getCooperationStatus());
-        return dto;
+    /** 补齐 DTO 的脱敏/枚举字段。 */
+    @AfterMapping
+    default void fillDTO(Buyer buyer, @MappingTarget BuyerDTO dto) {
+        dto.setPhone(MaskUtil.maskPhone(buyer.getBuyerInfo().getPhone()));
+        dto.setStatus(buyer.getBuyerInfo().getStatus() == null ? null : buyer.getBuyerInfo().getStatus().getCode());
     }
 }

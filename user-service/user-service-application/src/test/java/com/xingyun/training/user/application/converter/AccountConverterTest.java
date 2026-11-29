@@ -1,10 +1,12 @@
 package com.xingyun.training.user.application.converter;
 
-import com.xingyun.training.user.client.response.AccountResponse;
-import com.xingyun.training.user.common.model.UserStatus;
-import com.xingyun.training.user.common.model.UserType;
-import com.xingyun.training.user.domain.model.account.Account;
+import com.xingyun.training.user.client.domain.response.account.AccountResponse;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.common.enums.account.UserTypeEnum;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -20,13 +22,13 @@ class AccountConverterTest {
     void toResponseMasksPhone() {
         Account account = new Account();
         account.setId(1L);
-        account.setAccount("buyer01");
-        account.setName("张三");
-        account.setPhone("13800000001");
-        account.setStatus(UserStatus.ENABLED);
-        account.setRole(UserType.BUYER);
+        account.getAccountInfo().setAccount("buyer01");
+        account.getAccountInfo().setName("张三");
+        account.getAccountInfo().setPhone(Phone.of("13800000001"));
+        account.getAccountInfo().setStatus(UserStatusEnum.ENABLED);
+        account.getAccountInfo().setRole(UserTypeEnum.BUYER);
 
-        AccountResponse response = AccountConverter.toResponse(account);
+        AccountResponse response = Mappers.getMapper(AccountConverter.class).toResponse(account);
 
         assertEquals(1L, response.getAccountId());
         assertEquals("buyer01", response.getAccount());

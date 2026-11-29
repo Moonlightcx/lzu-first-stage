@@ -1,43 +1,62 @@
 package com.xingyun.training.user.application.converter;
 
-import com.xingyun.training.user.client.response.AccountResponse;
-import com.xingyun.training.user.common.dto.AccountDTO;
+import com.xingyun.training.user.client.domain.response.account.AccountResponse;
+import com.xingyun.training.user.common.domain.dto.account.AccountDTO;
 import com.xingyun.training.user.common.util.MaskUtil;
-import com.xingyun.training.user.domain.model.account.Account;
+import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 /**
- * <p> @description 账号对象转换器：Domain -> DTO/VO。
+ * <p> @description 账号对象转换器：Domain -> DTO/Response，手机号脱敏。
+ * <p> 不使用 java 表达式，统一在 @AfterMapping 中补脱敏/枚举转换，编译期可检查。
  *
  * @author : 训练项目组
- * @date : 2026-11-28
+ * @date : 2026-11-29
  **/
-public final class AccountConverter {
+@Mapper(componentModel = "spring")
+public interface AccountConverter {
 
-    private AccountConverter() {
+    /** 转换为 Response。 */
+    @Mapping(target = "accountId", source = "id")
+    @Mapping(target = "account", source = "accountInfo.account")
+    @Mapping(target = "name", source = "accountInfo.name")
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    AccountResponse toResponse(Account account);
+
+    /** 转换为 DTO。 */
+    @Mapping(target = "accountId", source = "id")
+    @Mapping(target = "account", source = "accountInfo.account")
+    @Mapping(target = "name", source = "accountInfo.name")
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    AccountDTO toDTO(Account account);
+
+    /** 补齐 Response 的脱敏/枚举字段。 */
+    @AfterMapping
+    default void fillResponse(Account account, @MappingTarget AccountResponse response) {
+        AccountInfo info = account.getAccountInfo();
+        if (info != null) {
+            response.setPhone(info.getPhone() == null ? null : MaskUtil.maskPhone(info.getPhone().getValue()));
+            response.setStatus(info.getStatus() == null ? null : info.getStatus().getCode());
+            response.setRole(info.getRole() == null ? null : info.getRole().name());
+        }
     }
 
-    /**
-     * Domain -> Response；手机号脱敏，不返回密码。
-     */
-    public static AccountResponse toResponse(Account account) {
-        AccountResponse response = new AccountResponse();
-        response.setAccountId(account.getId());
-        response.setAccount(account.getAccount());
-        response.setName(account.getName());
-        response.setPhone(MaskUtil.maskPhone(account.getPhone()));
-        response.setStatus(account.getStatus() == null ? null : account.getStatus().getCode());
-        response.setRole(account.getRole() == null ? null : account.getRole().name());
-        return response;
-    }
-
-    public static AccountDTO toDTO(Account account) {
-        AccountDTO dto = new AccountDTO();
-        dto.setAccountId(account.getId());
-        dto.setAccount(account.getAccount());
-        dto.setName(account.getName());
-        dto.setPhone(MaskUtil.maskPhone(account.getPhone()));
-        dto.setStatus(account.getStatus() == null ? null : account.getStatus().getCode());
-        dto.setRole(account.getRole() == null ? null : account.getRole().name());
-        return dto;
+    /** 补齐 DTO 的脱敏/枚举字段。 */
+    @AfterMapping
+    default void fillDTO(Account account, @MappingTarget AccountDTO dto) {
+        AccountInfo info = account.getAccountInfo();
+        if (info != null) {
+            dto.setPhone(info.getPhone() == null ? null : MaskUtil.maskPhone(info.getPhone().getValue()));
+            dto.setStatus(info.getStatus() == null ? null : info.getStatus().getCode());
+            dto.setRole(info.getRole() == null ? null : info.getRole().name());
+        }
     }
 }

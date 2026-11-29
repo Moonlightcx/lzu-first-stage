@@ -1,40 +1,52 @@
 package com.xingyun.training.user.application.converter;
 
-import com.xingyun.training.user.client.response.SellerResponse;
-import com.xingyun.training.user.common.dto.SellerDTO;
+import com.xingyun.training.user.client.domain.response.seller.SellerResponse;
+import com.xingyun.training.user.common.domain.dto.seller.SellerDTO;
 import com.xingyun.training.user.common.util.MaskUtil;
-import com.xingyun.training.user.domain.model.seller.Seller;
+import com.xingyun.training.user.domain.aggregate.seller.root.Seller;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 /**
- * <p> @description 卖家对象转换器：Domain -> DTO/VO。
+ * <p> @description 卖家对象转换器：Domain -> DTO/Response，手机号脱敏。
  *
  * @author : 训练项目组
- * @date : 2026-11-28
+ * @date : 2026-11-29
  **/
-public final class SellerConverter {
+@Mapper(componentModel = "spring")
+public interface SellerConverter {
 
-    private SellerConverter() {
+    /** 转换为 Response。 */
+    @Mapping(target = "sellerId", source = "id")
+    @Mapping(target = "accountId", source = "accountInfo.accountId")
+    @Mapping(target = "name", source = "sellerInfo.name")
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "shopName", source = "sellerInfo.shopName")
+    @Mapping(target = "status", ignore = true)
+    SellerResponse toResponse(Seller seller);
+
+    /** 转换为 DTO。 */
+    @Mapping(target = "sellerId", source = "id")
+    @Mapping(target = "accountId", source = "accountInfo.accountId")
+    @Mapping(target = "name", source = "sellerInfo.name")
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "shopName", source = "sellerInfo.shopName")
+    @Mapping(target = "status", ignore = true)
+    SellerDTO toDTO(Seller seller);
+
+    /** 补齐 Response 的脱敏/枚举字段。 */
+    @AfterMapping
+    default void fillResponse(Seller seller, @MappingTarget SellerResponse response) {
+        response.setPhone(MaskUtil.maskPhone(seller.getSellerInfo().getPhone()));
+        response.setStatus(seller.getSellerInfo().getStatus() == null ? null : seller.getSellerInfo().getStatus().getCode());
     }
 
-    public static SellerResponse toResponse(Seller seller) {
-        SellerResponse response = new SellerResponse();
-        response.setSellerId(seller.getId());
-        response.setAccountId(seller.getAccountId());
-        response.setName(seller.getName());
-        response.setPhone(MaskUtil.maskPhone(seller.getPhone()));
-        response.setShopName(seller.getShopName());
-        response.setStatus(seller.getStatus() == null ? null : seller.getStatus().getCode());
-        return response;
-    }
-
-    public static SellerDTO toDTO(Seller seller) {
-        SellerDTO dto = new SellerDTO();
-        dto.setSellerId(seller.getId());
-        dto.setAccountId(seller.getAccountId());
-        dto.setName(seller.getName());
-        dto.setPhone(MaskUtil.maskPhone(seller.getPhone()));
-        dto.setShopName(seller.getShopName());
-        dto.setStatus(seller.getStatus() == null ? null : seller.getStatus().getCode());
-        return dto;
+    /** 补齐 DTO 的脱敏/枚举字段。 */
+    @AfterMapping
+    default void fillDTO(Seller seller, @MappingTarget SellerDTO dto) {
+        dto.setPhone(MaskUtil.maskPhone(seller.getSellerInfo().getPhone()));
+        dto.setStatus(seller.getSellerInfo().getStatus() == null ? null : seller.getSellerInfo().getStatus().getCode());
     }
 }

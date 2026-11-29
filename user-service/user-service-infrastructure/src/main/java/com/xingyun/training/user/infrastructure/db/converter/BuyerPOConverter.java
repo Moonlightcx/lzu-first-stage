@@ -1,45 +1,44 @@
 package com.xingyun.training.user.infrastructure.db.converter;
 
-import com.xingyun.training.user.common.model.UserStatus;
-import com.xingyun.training.user.domain.model.buyer.Buyer;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import com.xingyun.training.user.infrastructure.db.entity.BuyerPO;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 /**
- * <p> @description PO 转换器。
+ * <p> @description 买家 Domain <-> PO 转换器（MapStruct）。
  *
  * @author : 训练项目组
- * @date : 2026-11-28
+ * @date : 2026-11-29
  **/
-public final class BuyerPOConverter {
+@Mapper(componentModel = "spring")
+public interface BuyerPOConverter {
 
-    private BuyerPOConverter() {
+    /** 转换为 PO。 */
+    @Mapping(target = "accountId", source = "accountInfo.accountId")
+    @Mapping(target = "name", source = "buyerInfo.name")
+    @Mapping(target = "phone", source = "buyerInfo.phone")
+    @Mapping(target = "status", source = "buyerInfo.status")
+    @Mapping(target = "cooperationStatus", source = "buyerInfo.cooperationStatus")
+    BuyerPO toPO(Buyer buyer);
+
+    /** 转换为领域对象。 */
+    @Mapping(target = "buyerInfo.buyerId", source = "id")
+    @Mapping(target = "buyerInfo.name", source = "name")
+    @Mapping(target = "buyerInfo.phone", source = "phone")
+    @Mapping(target = "buyerInfo.status", source = "status")
+    @Mapping(target = "buyerInfo.cooperationStatus", source = "cooperationStatus")
+    @Mapping(target = "accountInfo.accountId", source = "accountId")
+    Buyer toDomain(BuyerPO po);
+    /** toStatus。 */
+
+    default UserStatusEnum toStatus(Integer code) {
+        return UserStatusEnum.from(code);
     }
+    /** fromStatus。 */
 
-    public static BuyerPO toPO(Buyer buyer) {
-        BuyerPO po = new BuyerPO();
-        po.setId(buyer.getId());
-        po.setAccountId(buyer.getAccountId());
-        po.setName(buyer.getName());
-        po.setPhone(buyer.getPhone());
-        po.setStatus(buyer.getStatus() == null ? null : buyer.getStatus().getCode());
-        po.setCooperationStatus(buyer.getCooperationStatus());
-        po.setCreatedAt(buyer.getCreatedAt());
-        po.setUpdatedAt(buyer.getUpdatedAt());
-        po.setVersion(buyer.getVersion());
-        return po;
-    }
-
-    public static Buyer toDomain(BuyerPO po) {
-        Buyer buyer = new Buyer();
-        buyer.setId(po.getId());
-        buyer.setAccountId(po.getAccountId());
-        buyer.setName(po.getName());
-        buyer.setPhone(po.getPhone());
-        buyer.setStatus(UserStatus.from(po.getStatus()));
-        buyer.setCooperationStatus(po.getCooperationStatus());
-        buyer.setCreatedAt(po.getCreatedAt());
-        buyer.setUpdatedAt(po.getUpdatedAt());
-        buyer.setVersion(po.getVersion());
-        return buyer;
+    default Integer fromStatus(UserStatusEnum status) {
+        return status == null ? null : status.getCode();
     }
 }

@@ -2,10 +2,10 @@ package com.xingyun.training.user.infrastructure.db.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.xingyun.training.user.common.api.PageResult;
-import com.xingyun.training.user.common.model.UserStatus;
-import com.xingyun.training.user.domain.model.account.Account;
-import com.xingyun.training.user.domain.repository.AccountRepository;
+import com.xingyun.training.user.common.domain.dto.PageResult;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import com.xingyun.training.user.domain.aggregate.account.repository.AccountRepository;
 import com.xingyun.training.user.infrastructure.db.converter.AccountPOConverter;
 import com.xingyun.training.user.infrastructure.db.entity.AccountPO;
 import com.xingyun.training.user.infrastructure.db.mapper.AccountMapper;
@@ -24,9 +24,11 @@ import java.util.Optional;
 public class AccountRepositoryImpl implements AccountRepository {
 
     private final AccountMapper accountMapper;
+    private final AccountPOConverter accountPOConverter;
 
-    public AccountRepositoryImpl(AccountMapper accountMapper) {
+    public AccountRepositoryImpl(AccountMapper accountMapper, AccountPOConverter accountPOConverter) {
         this.accountMapper = accountMapper;
+        this.accountPOConverter = accountPOConverter;
     }
 
     /**
@@ -36,12 +38,13 @@ public class AccountRepositoryImpl implements AccountRepository {
     public Optional<Account> findByAccount(String account) {
         AccountPO po = accountMapper.selectOne(new LambdaQueryWrapper<AccountPO>()
                 .eq(AccountPO::getAccount, account));
-        return Optional.ofNullable(po).map(AccountPOConverter::toDomain);
+        return Optional.ofNullable(po).map(accountPOConverter::toDomain);
     }
 
+    /** 按 id 查询。 */
     @Override
     public Optional<Account> findById(Long id) {
-        return Optional.ofNullable(accountMapper.selectById(id)).map(AccountPOConverter::toDomain);
+        return Optional.ofNullable(accountMapper.selectById(id)).map(accountPOConverter::toDomain);
     }
 
     /**
@@ -58,7 +61,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         }
         wrapper.orderByDesc(AccountPO::getId);
         Page<AccountPO> result = accountMapper.selectPage(new Page<>(page, size), wrapper);
-        List<Account> list = result.getRecords().stream().map(AccountPOConverter::toDomain).toList();
+        List<Account> list = result.getRecords().stream().map(accountPOConverter::toDomain).toList();
         return PageResult.of(list, result.getTotal(), page, size);
     }
 
@@ -67,7 +70,7 @@ public class AccountRepositoryImpl implements AccountRepository {
      */
     @Override
     public Account save(Account account) {
-        AccountPO po = AccountPOConverter.toPO(account);
+        AccountPO po = accountPOConverter.toPO(account);
         long now = System.currentTimeMillis();
         if (po.getId() == null) {
             po.setCreatedAt(now);
@@ -75,6 +78,7 @@ public class AccountRepositoryImpl implements AccountRepository {
             po.setVersion(0);
             accountMapper.insert(po);
             account.setId(po.getId());
+            account.getAccountInfo().setAccountId(po.getId());
         } else {
             po.setUpdatedAt(now);
             accountMapper.updateById(po);
@@ -89,7 +93,7 @@ public class AccountRepositoryImpl implements AccountRepository {
      * 只更新 status 字段，避免整对象覆盖。
      */
     @Override
-    public void updateStatus(Long id, UserStatus status) {
+    public void updateStatus(Long id, UserStatusEnum status) {
         AccountPO po = new AccountPO();
         po.setId(id);
         po.setStatus(status.getCode());
@@ -109,6 +113,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         accountMapper.updateById(po);
     }
 
+    /** existsByAccount。 */
     @Override
     public boolean existsByAccount(String account) {
         return accountMapper.selectCount(new LambdaQueryWrapper<AccountPO>()

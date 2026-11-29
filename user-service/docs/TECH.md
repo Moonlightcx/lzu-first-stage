@@ -169,14 +169,14 @@
 ### 8.1 密码
 
 - BCryptPasswordEncoder（strength 10）。
-- 领域层只依赖 PasswordHasher 接口；实现放 infrastructure。
+- 领域层只依赖 PasswordHasher 接口；实现放 infrastructure-port/security。
 - 不返回密码 hash；日志不打印密码。
 
 ### 8.2 Token
 
 - JWT HS256；claims：accountId、userId、role、name、exp。
-- secret 放 application.yml / Nacos；至少 32 字节。
-- TokenService 接口在 application；JwtTokenService 实现在 infrastructure。
+- secret 放 bootstrap.yml / Nacos；至少 32 字节。
+- TokenService 接口在 domain/service；JwtTokenService 实现在 infrastructure-port/security。
 - TokenInterceptor 校验 Authorization: Bearer；白名单：登录、注册、健康检查、Swagger、H2 console。
 - UserContext 使用 ThreadLocal，afterCompletion 清理。
 
@@ -224,7 +224,7 @@
 
 ## 11. 发布与回滚
 
-- 本地/H2 直接启动；MySQL 用 application-mysql.yml。
+- 本地/H2 直接启动；MySQL 用 bootstrap-mysql.yml。
 - 初始化脚本：src/main/resources/schema.sql。
 - 回滚：只加不删；表结构变更向后兼容；代码回滚到上一 tag。
 - 观察：启动日志、/actuator/health、登录接口。
@@ -242,13 +242,13 @@
 ## 13. 代码结构（已初始化）
 
     user-service
-    ├── user-service-client       Facade + Request/Response
-    ├── user-service-common       ApiResponse/ErrorCode/DTO/枚举
-    ├── user-service-domain       Account/Buyer/Seller + Repository + DomainService
-    ├── user-service-application  FacadeImpl/Cmd/Query/DomainFacade/Converter/Token
-    ├── user-service-infrastructure PO/Mapper/RepositoryImpl/JWT/BCrypt
-    ├── user-service-infrastructure-port 预留 RPC/Proxy（本域暂空）
-    └── user-service-server       启动类 + application.yml + schema.sql
+    ├── user-service-client       client/facade + client/domain/request|response
+    ├── user-service-common       common/domain/dto|response、enums、exception、util
+    ├── user-service-domain       aggregate(root/entity/valueobject/repository)、service、ability
+    ├── user-service-application  controller、facade(cmd/query/domain/impl)、converter、config
+    ├── user-service-infrastructure PO/Mapper/RepositoryImpl、MapStruct POConverter
+    ├── user-service-infrastructure-port security(BCrypt/JWT)、rpc/sms(外部短信代理)
+    └── user-service-server       启动类 + bootstrap.yml/bootstrap-local|mysql|nacos.yml + schema.sql
 
 ## 14. 第一周作业边界
 

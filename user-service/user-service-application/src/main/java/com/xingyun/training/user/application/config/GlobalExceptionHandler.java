@@ -1,7 +1,7 @@
 package com.xingyun.training.user.application.config;
 
-import com.xingyun.training.user.common.api.ApiResponse;
-import com.xingyun.training.user.common.api.ErrorCode;
+import com.xingyun.training.user.common.domain.response.ApiResponse;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.common.exception.BizException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<ApiResponse<Void>> handleDuplicate(DuplicateKeyException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error(ErrorCode.CONFLICT.getCode(), "账号或手机号已存在"));
+                .body(ApiResponse.error(UserServiceErrorCode.CONFLICT.getCode(), "账号或手机号已存在"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -40,14 +40,14 @@ public class GlobalExceptionHandler {
                 .map(err -> err.getField() + " " + err.getDefaultMessage())
                 .orElse("参数错误");
         return ResponseEntity.badRequest()
-                .body(ApiResponse.error(ErrorCode.PARAM_ERROR.getCode(), message));
+                .body(ApiResponse.error(UserServiceErrorCode.PARAM_ERROR.getCode(), message));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleOther(Exception e) {
         log.error("unexpected error", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(ErrorCode.INTERNAL_ERROR.getCode(), "系统异常"));
+                .body(ApiResponse.error(UserServiceErrorCode.INTERNAL_ERROR.getCode(), "系统异常"));
     }
 
     private HttpStatus toStatus(int code) {

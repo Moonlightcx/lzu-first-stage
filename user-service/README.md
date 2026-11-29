@@ -13,7 +13,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run
 ```
 
-默认使用 H2 内存库，无需 MySQL/Nacos：
+配置使用 **bootstrap.yml + bootstrap-local/mysql/nacos.yml**（与示例项目一致）：默认 `local` 使用 H2；`mysql`/`nacos` 用对应 profile。默认使用 H2 内存库，无需 MySQL/Nacos：
 
 - Swagger：http://localhost:8081/swagger-ui.html
 - H2 Console：http://localhost:8081/h2-console
@@ -35,13 +35,15 @@ mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring
 
 | 模块 | 放什么 |
 |---|---|
-| user-service-client | AccountFacade / BuyerFacade / SellerFacade + Request/Response |
-| user-service-common | ApiResponse、PageResult、ErrorCode、DTO、枚举 |
-| user-service-domain | Account / Buyer / Seller 聚合、Repository 接口、DomainService、PasswordHasher |
-| user-service-application | FacadeImpl、Cmd/Query、DomainFacade、Converter、Token、拦截器 |
-| user-service-infrastructure | PO、Mapper、RepositoryImpl、BCrypt、JWT |
-| user-service-infrastructure-port | 预留 RPC/Proxy（本域暂空） |
-| user-service-server | 启动类、application.yml、schema.sql |
+| user-service-client | client/facade + client/domain/request、response |
+| user-service-common | common/domain/dto、domain/response、enums、exception、util |
+| user-service-domain | domain/aggregate（root/entity/valueobject/repository）、domain/service、domain/ability；Buyer/Seller 复用 AccountInfo |
+| user-service-application | application/controller、facade（cmd/query/domain/impl）、converter、config |
+| user-service-infrastructure | PO、Mapper、RepositoryImpl、MapStruct POConverter |
+| user-service-infrastructure-port | security（BCrypt/JWT）、rpc/sms（外部短信代理示例） |
+| user-service-server | 启动类、bootstrap.yml、bootstrap-local/mysql/nacos.yml、schema.sql |
+
+聚合关系：`Account` 持有 `AccountInfo`；`Buyer`/`Seller` 持有 `BuyerInfo`/`SellerInfo` + 同一个 `AccountInfo` 实体。查询买家/卖家时由 DomainFacade 把账号信息回填，避免复制账号字段。
 
 ## 3. 接口
 
@@ -52,6 +54,7 @@ mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring
 | POST | /api/accounts/create | 创建账号 | 是 |
 | POST | /api/accounts/login | 登录 | 否 |
 | POST | /api/accounts/logout | 登出 | 是 |
+| POST | /api/accounts/sms-code | 发送短信验证码（mock） | 否 |
 | GET | /api/accounts/me | 当前账号 | 是 |
 | GET | /api/accounts/{accountId} | 账号详情 | 是 |
 | GET | /api/accounts/page | 账号分页 | 是 |
@@ -113,10 +116,10 @@ mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export PATH=$JAVA_HOME/bin:$PATH
-mvn -f user-service/pom.xml test
+mvn -f user-service/pom.xml clean test
 ```
 
-已给分层单测示例（mvn clean test，共 14 条）：
+已给分层单测示例（mvn clean test，共 15 条）：
 
 | 模块 | 测试 | 覆盖 |
 |---|---|---|
@@ -125,10 +128,11 @@ mvn -f user-service/pom.xml test
 | application | AccountConverterTest | 账号响应/手机号脱敏 |
 | application | BuyerConverterTest | 买家响应/手机号脱敏 |
 | application | AccountCmdFacadeImplTest | 登录成功/密码错误/账号不存在（Mockito） |
-| infrastructure | JwtTokenServiceTest | 签发/解析 |
-| infrastructure | BCryptPasswordHasherTest | 加密/校验 |
+| infrastructure-port | JwtTokenServiceTest | 签发/解析 |
+| infrastructure-port | BCryptPasswordHasherTest | 加密/校验 |
 | server | UserServiceApplicationTests | Spring 上下文 |
 | server | BuyerRegisterIntegrationTest | 注册 → 登录 → /me 全链路 |
+| server | SmsCodeIntegrationTest | 短信验证码外部调用/降级 |
 
 运行：
 
@@ -157,6 +161,6 @@ curl http://localhost:8081/api/buyers/me \
 ## 7. 说明
 
 - 包名使用 com.xingyun.training.user，避免和生产 user-service 冲突。
-- 生产版的 xyboot、bigbang basic、foco、MapStruct、RocketMQ、XXL-Job 已全部移除。
+- 生产版的 xyboot、bigbang basic、foco、RocketMQ、XXL-Job 已移除；MapStruct 保留用于 converter。
 - 第一阶段不引 MQ/Job/分布式锁/Seata；支付域用本地事务 + 补偿。
 - 每周五从学员 PR 中选 1–2 个合入 main；下周从 main 拉分支，复用已合并的接口。

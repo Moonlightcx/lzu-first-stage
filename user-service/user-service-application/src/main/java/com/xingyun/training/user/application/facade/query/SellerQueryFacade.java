@@ -1,0 +1,21 @@
+package com.xingyun.training.user.application.facade.query;
+
+import com.xingyun.training.user.client.domain.response.seller.SellerResponse;
+import com.xingyun.training.user.common.domain.dto.PageResult;
+
+/**
+ * <p> @description 读操作门面。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-28
+ **/
+public interface SellerQueryFacade {
+    /** 查询当前用户。 */
+    SellerResponse me();
+    /** 查询详情。 */
+
+    SellerResponse detail(Long sellerId);
+    /** 分页查询。 */
+
+    PageResult<SellerResponse> page(int page, int size, String keyword, Integer status);
+}

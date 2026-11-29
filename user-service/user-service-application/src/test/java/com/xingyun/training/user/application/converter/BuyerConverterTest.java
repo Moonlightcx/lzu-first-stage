@@ -1,9 +1,10 @@
 package com.xingyun.training.user.application.converter;
 
-import com.xingyun.training.user.client.response.BuyerResponse;
-import com.xingyun.training.user.common.model.UserStatus;
-import com.xingyun.training.user.domain.model.buyer.Buyer;
+import com.xingyun.training.user.client.domain.response.buyer.BuyerResponse;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -19,13 +20,13 @@ class BuyerConverterTest {
     void toResponseMasksPhone() {
         Buyer buyer = new Buyer();
         buyer.setId(1L);
-        buyer.setAccountId(2L);
-        buyer.setName("张三");
-        buyer.setPhone("13800000001");
-        buyer.setStatus(UserStatus.ENABLED);
-        buyer.setCooperationStatus(1);
+        buyer.getAccountInfo().setAccountId(2L);
+        buyer.getBuyerInfo().setName("张三");
+        buyer.getBuyerInfo().setPhone("13800000001");
+        buyer.getBuyerInfo().setStatus(UserStatusEnum.ENABLED);
+        buyer.getBuyerInfo().setCooperationStatus(1);
 
-        BuyerResponse response = BuyerConverter.toResponse(buyer);
+        BuyerResponse response = Mappers.getMapper(BuyerConverter.class).toResponse(buyer);
 
         assertEquals(1L, response.getBuyerId());
         assertEquals(2L, response.getAccountId());

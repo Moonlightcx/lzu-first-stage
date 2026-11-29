@@ -1,11 +1,11 @@
 package com.xingyun.training.user.domain.service;
 
-import com.xingyun.training.user.common.api.ErrorCode;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.common.exception.BizException;
-import com.xingyun.training.user.common.model.UserStatus;
-import com.xingyun.training.user.common.model.UserType;
-import com.xingyun.training.user.domain.model.account.Account;
-import com.xingyun.training.user.domain.model.account.Password;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.common.enums.account.UserTypeEnum;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,10 +34,10 @@ class AccountDomainServiceTest {
     private Account account() {
         Account account = new Account();
         account.setId(1L);
-        account.setAccount("buyer01");
-        account.setPassword(Password.of(hasher.encode("123456")));
-        account.setStatus(UserStatus.ENABLED);
-        account.setRole(UserType.BUYER);
+        account.getAccountInfo().setAccount("buyer01");
+        account.getAccountInfo().setPassword(Password.of(hasher.encode("123456")));
+        account.getAccountInfo().setStatus(UserStatusEnum.ENABLED);
+        account.getAccountInfo().setRole(UserTypeEnum.BUYER);
         return account;
     }
 
@@ -55,15 +55,15 @@ class AccountDomainServiceTest {
     void checkLoginWrongPassword() {
         BizException ex = assertThrows(BizException.class,
                 () -> AccountDomainService.checkLogin(account(), "bad", hasher));
-        assertEquals(ErrorCode.LOGIN_FAILED.getCode(), ex.getCode());
+        assertEquals(UserServiceErrorCode.LOGIN_FAILED.getCode(), ex.getCode());
     }
 
     @Test
     void checkLoginDisabled() {
         Account account = account();
-        account.setStatus(UserStatus.DISABLED);
+        account.getAccountInfo().setStatus(UserStatusEnum.DISABLED);
         BizException ex = assertThrows(BizException.class,
                 () -> AccountDomainService.checkLogin(account, "123456", hasher));
-        assertEquals(ErrorCode.ACCOUNT_DISABLED.getCode(), ex.getCode());
+        assertEquals(UserServiceErrorCode.ACCOUNT_DISABLED.getCode(), ex.getCode());
     }
 }
