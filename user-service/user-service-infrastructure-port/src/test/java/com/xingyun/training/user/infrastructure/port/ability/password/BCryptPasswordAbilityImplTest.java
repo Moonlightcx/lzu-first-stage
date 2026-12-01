@@ -17,13 +17,13 @@ class BCryptPasswordAbilityImplTest {
 
     @Test
     void encodeAndMatches() {
-        // given
+        // Arrange: setup
         String raw = "123456";
 
-        // when
+        // Act: run
         String hash = passwordAbility.encode(raw);
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertTrue(passwordAbility.matches(raw, hash));
         assertFalse(passwordAbility.matches("654321", hash));
     }

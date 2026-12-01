@@ -38,7 +38,7 @@ class BuyerRegisterIntegrationTest {
 
     @Test
     void registerLoginAndQueryMe() throws Exception {
-        // given
+        // Arrange: setup
         long nano = System.nanoTime();
         String account = "buyer" + nano;
         String phone = "138" + String.format("%08d", Math.abs(nano % 100_000_000));
@@ -49,10 +49,10 @@ class BuyerRegisterIntegrationTest {
                 "name", "张三",
                 "phone", phone
         );
-        // when
+        // Act: run
         ResponseEntity<String> registerResponse = restTemplate.postForEntity(
                 url("/api/buyers/register"), register, String.class);
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(200, registerResponse.getStatusCode().value());
 
         JsonNode registerBody = objectMapper.readTree(registerResponse.getBody());

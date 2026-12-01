@@ -18,13 +18,13 @@ class JwtTokenAbilityImplTest {
 
     @Test
     void issueAndParse() {
-        // given
+        // Arrange: setup
         UserContext userContext = new UserContext(1L, 1L, "BUYER", "张三");
 
-        // when
+        // Act: run
         UserContext parsed = tokenAbility.parse(tokenAbility.issue(userContext));
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(1L, parsed.getAccountId());
         assertEquals(1L, parsed.getUserId());
         assertEquals("BUYER", parsed.getRole());

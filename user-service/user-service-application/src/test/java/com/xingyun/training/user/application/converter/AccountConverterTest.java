@@ -19,7 +19,7 @@ class AccountConverterTest {
 
     @Test
     void toResponseMasksPhone() {
-        // given
+        // Arrange: setup
         Account account = new Account();
         account.setId(1L);
         account.getAccountInfo().setAccount("buyer01");
@@ -28,10 +28,10 @@ class AccountConverterTest {
         account.getAccountInfo().setStatus(UserStatusEnum.ENABLED);
         account.getAccountInfo().setRole(UserTypeEnum.BUYER);
 
-        // when
+        // Act: run
         AccountResponse response = AccountConverter.INSTANCE.toResponse(account);
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(1L, response.getAccountId());
         assertEquals("buyer01", response.getAccount());
         assertEquals("138****0001", response.getPhone());

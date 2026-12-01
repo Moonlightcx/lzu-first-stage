@@ -9,6 +9,7 @@ import com.xingyun.training.user.domain.ability.password.PasswordAbility;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,49 +56,52 @@ class AccountDomainServiceTest {
 
     @Test
     void normalizeTrimsAccount() {
-        // given
+        // Arrange: setup
         String account = " buyer01 ";
 
-        // when
+        // Act: run
         String normalized = AccountDomainService.normalizeAccount(account);
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals("buyer01", normalized);
     }
 
     @Test
     void checkLoginSuccess() {
-        // given
+        // Arrange: setup
         Account account = account();
 
-        // when / then
-        assertDoesNotThrow(() -> AccountDomainService.checkLogin(account, "123456", passwordAbility));
+        // Act
+        Executable login = () -> AccountDomainService.checkLogin(account, "123456", passwordAbility);
+
+        // Assert
+        assertDoesNotThrow(login);
     }
 
     @Test
     void checkLoginWrongPassword() {
-        // given
+        // Arrange: setup
         Account account = account();
 
-        // when
+        // Act: run
         BizException ex = assertThrows(BizException.class,
                 () -> AccountDomainService.checkLogin(account, "bad", passwordAbility));
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(UserServiceErrorCode.LOGIN_FAILED.getCode(), ex.getCode());
     }
 
     @Test
     void checkLoginDisabled() {
-        // given
+        // Arrange: setup
         Account account = account();
         account.getAccountInfo().setStatus(UserStatusEnum.DISABLED);
 
-        // when
+        // Act: run
         BizException ex = assertThrows(BizException.class,
                 () -> AccountDomainService.checkLogin(account, "123456", passwordAbility));
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(UserServiceErrorCode.ACCOUNT_DISABLED.getCode(), ex.getCode());
     }
 }

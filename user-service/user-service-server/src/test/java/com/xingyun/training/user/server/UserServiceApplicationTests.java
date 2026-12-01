@@ -21,12 +21,12 @@ class UserServiceApplicationTests {
 
     @Test
     void contextLoads() {
-        // given：Spring Boot 测试上下文已启动
+        // Arrange: setup
 
-        // when
+        // Act: run
         ApplicationContext context = applicationContext;
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertNotNull(context);
     }
 }

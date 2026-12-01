@@ -18,15 +18,15 @@ class BuyerDomainServiceTest {
 
     @Test
     void createBuyerWithDefaults() {
-        // given
+        // Arrange: setup
         Account account = new Account();
         account.setId(10L);
         account.getAccountInfo().setAccountId(10L);
 
-        // when
+        // Act: run
         Buyer buyer = BuyerDomainService.create(account, "张三", "13800000001");
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(10L, buyer.getAccountInfo().getAccountId());
         assertEquals("张三", buyer.getBuyerInfo().getName());
         assertEquals("13800000001", buyer.getBuyerInfo().getPhone());

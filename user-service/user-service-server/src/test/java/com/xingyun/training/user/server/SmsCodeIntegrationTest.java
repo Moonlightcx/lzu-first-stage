@@ -36,15 +36,15 @@ class SmsCodeIntegrationTest {
      */
     @Test
     void sendSmsCodeFallback() throws Exception {
-        // given
+        // Arrange: setup
         String phone = "13800000001";
 
-        // when
+        // Act: run
         ResponseEntity<String> response = restTemplate.postForEntity(
                 "http://localhost:" + port + "/api/accounts/sms-code",
                 Map.of("phone", phone),
                 String.class);
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(200, response.getStatusCode().value());
         JsonNode body = objectMapper.readTree(response.getBody());
         assertEquals(0, body.path("code").asInt());

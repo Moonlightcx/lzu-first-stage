@@ -18,7 +18,7 @@ class BuyerConverterTest {
 
     @Test
     void toResponseMasksPhone() {
-        // given
+        // Arrange: setup
         Buyer buyer = new Buyer();
         buyer.setId(1L);
         buyer.getAccountInfo().setAccountId(2L);
@@ -27,10 +27,10 @@ class BuyerConverterTest {
         buyer.getBuyerInfo().setStatus(UserStatusEnum.ENABLED);
         buyer.getBuyerInfo().setCooperationStatus(CooperationStatusEnum.IN_PROGRESS.getCode());
 
-        // when
+        // Act: run
         BuyerResponse response = BuyerConverter.INSTANCE.toResponse(buyer);
 
-        // then
+        // Assert: verify（结果断言 + 交互验证）
         assertEquals(1L, response.getBuyerId());
         assertEquals(2L, response.getAccountId());
         assertEquals("138****0001", response.getPhone());
