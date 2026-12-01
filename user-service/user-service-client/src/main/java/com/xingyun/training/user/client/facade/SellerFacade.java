@@ -1,5 +1,9 @@
 package com.xingyun.training.user.client.facade;
 
+import com.xingyun.training.user.common.domain.constants.UserApiConstants;
+
+import com.xingyun.training.user.common.domain.constants.PageConstants;
+
 import com.xingyun.training.user.client.domain.request.seller.RegisterSellerRequest;
 import com.xingyun.training.user.client.domain.request.seller.UpdateSellerRequest;
 import com.xingyun.training.user.client.domain.request.account.UpdateStatusRequest;
@@ -24,32 +28,32 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface SellerFacade {
 
     /** 注册。 */
-    @PostMapping("/api/sellers/register")
+    @PostMapping(UserApiConstants.SELLER_REGISTER)
     ApiResponse<SellerResponse> register(@RequestBody RegisterSellerRequest request);
 
     /** 查询当前用户。 */
-    @GetMapping("/api/sellers/me")
+    @GetMapping(UserApiConstants.SELLER_ME)
     ApiResponse<SellerResponse> me();
 
     /** 查询详情。 */
-    @GetMapping("/api/sellers/{sellerId}")
+    @GetMapping(UserApiConstants.SELLER_DETAIL)
     ApiResponse<SellerResponse> detail(@PathVariable("sellerId") Long sellerId);
 
     /** 分页查询。 */
-    @GetMapping("/api/sellers/page")
+    @GetMapping(UserApiConstants.SELLER_PAGE)
     ApiResponse<PageResult<SellerResponse>> page(
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "size", defaultValue = "10") int size,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "status", required = false) Integer status);
+            @RequestParam(name = PageConstants.PARAM_PAGE, defaultValue = PageConstants.DEFAULT_PAGE_TEXT) int page,
+            @RequestParam(name = PageConstants.PARAM_SIZE, defaultValue = PageConstants.DEFAULT_SIZE_TEXT) int size,
+            @RequestParam(name = PageConstants.PARAM_KEYWORD, required = false) String keyword,
+            @RequestParam(name = PageConstants.PARAM_STATUS, required = false) Integer status);
 
     /** 修改资料。 */
-    @PutMapping("/api/sellers/{sellerId}")
+    @PutMapping(UserApiConstants.SELLER_DETAIL)
     ApiResponse<SellerResponse> update(@PathVariable("sellerId") Long sellerId,
                                        @RequestBody UpdateSellerRequest request);
 
     /** 修改状态。 */
-    @PutMapping("/api/sellers/{sellerId}/status")
+    @PutMapping(UserApiConstants.SELLER_STATUS)
     ApiResponse<Void> updateStatus(@PathVariable("sellerId") Long sellerId,
                                    @RequestBody UpdateStatusRequest request);
 }

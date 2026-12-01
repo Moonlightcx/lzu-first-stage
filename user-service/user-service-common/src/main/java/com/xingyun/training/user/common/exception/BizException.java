@@ -1,30 +1,19 @@
 package com.xingyun.training.user.common.exception;
 
-import com.xingyun.training.user.common.exception.UserServiceErrorCode;
-
 /**
- * <p> @description 业务异常。
+ * <p> @description 业务异常：只允许通过 ErrorCode 枚举抛出，避免散落字符串错误信息。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
  **/
 public class BizException extends RuntimeException {
 
+    /** 错误码 */
     private final int code;
 
     public BizException(UserServiceErrorCode errorCode) {
         super(errorCode.getMessage());
         this.code = errorCode.getCode();
-    }
-
-    public BizException(UserServiceErrorCode errorCode, String message) {
-        super(message);
-        this.code = errorCode.getCode();
-    }
-
-    public BizException(int code, String message) {
-        super(message);
-        this.code = code;
     }
 
     public int getCode() {

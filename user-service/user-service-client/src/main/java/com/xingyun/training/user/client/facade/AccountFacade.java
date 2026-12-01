@@ -1,5 +1,9 @@
 package com.xingyun.training.user.client.facade;
 
+import com.xingyun.training.user.common.domain.constants.UserApiConstants;
+
+import com.xingyun.training.user.common.domain.constants.PageConstants;
+
 import com.xingyun.training.user.client.domain.request.account.AccountPageQueryRequest;
 import com.xingyun.training.user.client.domain.request.account.ChangePasswordRequest;
 import com.xingyun.training.user.client.domain.request.account.CreateAccountRequest;
@@ -29,46 +33,46 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface AccountFacade {
 
     /** 创建。 */
-    @PostMapping("/api/accounts/create")
+    @PostMapping(UserApiConstants.ACCOUNT_CREATE)
     ApiResponse<AccountResponse> create(@RequestBody CreateAccountRequest request);
 
     /** 登录。 */
-    @PostMapping("/api/accounts/login")
+    @PostMapping(UserApiConstants.ACCOUNT_LOGIN)
     ApiResponse<LoginResponse> login(@RequestBody LoginRequest request);
 
     /** 登出。 */
-    @PostMapping("/api/accounts/logout")
+    @PostMapping(UserApiConstants.ACCOUNT_LOGOUT)
     ApiResponse<Void> logout();
 
     /** 查询当前用户。 */
-    @GetMapping("/api/accounts/me")
+    @GetMapping(UserApiConstants.ACCOUNT_ME)
     ApiResponse<AccountResponse> me();
 
     /** 查询详情。 */
-    @GetMapping("/api/accounts/{accountId}")
+    @GetMapping(UserApiConstants.ACCOUNT_DETAIL)
     ApiResponse<AccountResponse> detail(@PathVariable("accountId") Long accountId);
 
     /** 分页查询。 */
-    @GetMapping("/api/accounts/page")
+    @GetMapping(UserApiConstants.ACCOUNT_PAGE)
     ApiResponse<PageResult<AccountResponse>> page(
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "size", defaultValue = "10") int size,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "status", required = false) Integer status);
+            @RequestParam(name = PageConstants.PARAM_PAGE, defaultValue = PageConstants.DEFAULT_PAGE_TEXT) int page,
+            @RequestParam(name = PageConstants.PARAM_SIZE, defaultValue = PageConstants.DEFAULT_SIZE_TEXT) int size,
+            @RequestParam(name = PageConstants.PARAM_KEYWORD, required = false) String keyword,
+            @RequestParam(name = PageConstants.PARAM_STATUS, required = false) Integer status);
 
     /** 修改状态。 */
-    @PutMapping("/api/accounts/{accountId}/status")
+    @PutMapping(UserApiConstants.ACCOUNT_STATUS)
     ApiResponse<Void> updateStatus(@PathVariable("accountId") Long accountId,
                                    @RequestBody UpdateStatusRequest request);
 
     /** 修改密码。 */
-    @PutMapping("/api/accounts/{accountId}/password")
+    @PutMapping(UserApiConstants.ACCOUNT_PASSWORD)
     ApiResponse<Void> changePassword(@PathVariable("accountId") Long accountId,
                                      @RequestBody ChangePasswordRequest request);
 
     /**
      * 发送短信验证码（mock 外部短信服务）。
      */
-    @PostMapping("/api/accounts/sms-code")
+    @PostMapping(UserApiConstants.ACCOUNT_SMS_CODE)
     ApiResponse<SmsCodeResponse> sendSmsCode(@RequestBody SmsCodeRequest request);
 }

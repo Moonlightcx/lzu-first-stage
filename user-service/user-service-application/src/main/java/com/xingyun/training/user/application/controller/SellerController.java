@@ -1,5 +1,11 @@
 package com.xingyun.training.user.application.controller;
 
+import com.xingyun.training.user.common.util.ResponseUtil;
+
+import com.xingyun.training.user.common.domain.constants.UserApiConstants;
+
+import com.xingyun.training.user.common.domain.constants.PageConstants;
+
 import com.xingyun.training.user.application.converter.SellerRequestConverter;
 import com.xingyun.training.user.application.converter.SellerVOConverter;
 import com.xingyun.training.user.application.domain.request.seller.RegisterSellerRequestVO;
@@ -29,66 +35,60 @@ import java.util.List;
  * @date : 2026-11-29
  **/
 @RestController
-@RequestMapping("/api/sellers")
+@RequestMapping(UserApiConstants.SELLER_BASE)
 public class SellerController {
 
     private final SellerFacade sellerFacade;
-    private final SellerRequestConverter requestConverter;
-    private final SellerVOConverter voConverter;
 
-    public SellerController(SellerFacade sellerFacade,
-                            SellerRequestConverter requestConverter,
-                            SellerVOConverter voConverter) {
+    public SellerController(SellerFacade sellerFacade) {
         this.sellerFacade = sellerFacade;
-        this.requestConverter = requestConverter;
-        this.voConverter = voConverter;
     }
 
     /** 注册。 */
-    @PostMapping("/register")
+    @PostMapping(UserApiConstants.PATH_REGISTER)
     public ApiResponse<SellerResponseVO> register(@Valid @RequestBody RegisterSellerRequestVO vo) {
-        return ApiResponse.success(voConverter.toVO(sellerFacade.register(requestConverter.toRequest(vo)).getData()));
+        return ResponseUtil.success(SellerVOConverter.INSTANCE.toVO(sellerFacade.register(SellerRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
     /** 当前用户。 */
-    @GetMapping("/me")
+    @GetMapping(UserApiConstants.PATH_ME)
     public ApiResponse<SellerResponseVO> me() {
-        return ApiResponse.success(voConverter.toVO(sellerFacade.me().getData()));
+        return ResponseUtil.success(SellerVOConverter.INSTANCE.toVO(sellerFacade.me().getData()));
     }
 
     /** 按 id 查询详情。 */
-    @GetMapping("/{sellerId}")
-    public ApiResponse<SellerResponseVO> detail(@PathVariable("sellerId") Long sellerId) {
-        return ApiResponse.success(voConverter.toVO(sellerFacade.detail(sellerId).getData()));
+    @GetMapping(UserApiConstants.PATH_SELLER_DETAIL)
+    public ApiResponse<SellerResponseVO> detail(@PathVariable(UserApiConstants.VAR_SELLER_ID) Long sellerId) {
+        return ResponseUtil.success(SellerVOConverter.INSTANCE.toVO(sellerFacade.detail(sellerId).getData()));
     }
 
     /** 分页查询卖家。 */
-    @GetMapping("/page")
+    @GetMapping(UserApiConstants.PATH_PAGE)
     public ApiResponse<PageResult<SellerResponseVO>> page(
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "size", defaultValue = "10") int size,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "status", required = false) Integer status) {
+            @RequestParam(name = PageConstants.PARAM_PAGE, defaultValue = PageConstants.DEFAULT_PAGE_TEXT) int page,
+            @RequestParam(name = PageConstants.PARAM_SIZE, defaultValue = PageConstants.DEFAULT_SIZE_TEXT) int size,
+            @RequestParam(name = PageConstants.PARAM_KEYWORD, required = false) String keyword,
+            @RequestParam(name = PageConstants.PARAM_STATUS, required = false) Integer status) {
         return toVOPage(sellerFacade.page(page, size, keyword, status));
     }
 
     /** 修改资料。 */
-    @PutMapping("/{sellerId}")
-    public ApiResponse<SellerResponseVO> update(@PathVariable("sellerId") Long sellerId,
+    @PutMapping(UserApiConstants.PATH_SELLER_DETAIL)
+    public ApiResponse<SellerResponseVO> update(@PathVariable(UserApiConstants.VAR_SELLER_ID) Long sellerId,
                                                 @Valid @RequestBody UpdateSellerRequestVO vo) {
-        return ApiResponse.success(voConverter.toVO(sellerFacade.update(sellerId, requestConverter.toRequest(vo)).getData()));
+        return ResponseUtil.success(SellerVOConverter.INSTANCE.toVO(sellerFacade.update(sellerId, SellerRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
     /** 启停。 */
-    @PutMapping("/{sellerId}/status")
-    public ApiResponse<Void> updateStatus(@PathVariable("sellerId") Long sellerId,
+    @PutMapping(UserApiConstants.PATH_SELLER_STATUS)
+    public ApiResponse<Void> updateStatus(@PathVariable(UserApiConstants.VAR_SELLER_ID) Long sellerId,
                                           @Valid @RequestBody UpdateSellerStatusRequestVO vo) {
-        return sellerFacade.updateStatus(sellerId, requestConverter.toRequest(vo));
+        return sellerFacade.updateStatus(sellerId, SellerRequestConverter.INSTANCE.toRequest(vo));
     }
 
     private ApiResponse<PageResult<SellerResponseVO>> toVOPage(ApiResponse<PageResult<SellerResponse>> response) {
         PageResult<SellerResponse> data = response.getData();
-        List<SellerResponseVO> list = data.getList().stream().map(voConverter::toVO).toList();
-        return ApiResponse.success(PageResult.of(list, data.getTotal(), data.getPage(), data.getSize()));
+        List<SellerResponseVO> list = data.getList().stream().map(SellerVOConverter.INSTANCE::toVO).toList();
+        return ResponseUtil.success(PageResult.of(list, data.getTotal(), data.getPage(), data.getSize()));
     }
 }

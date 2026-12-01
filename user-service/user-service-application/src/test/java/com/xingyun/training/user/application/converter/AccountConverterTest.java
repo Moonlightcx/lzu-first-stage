@@ -6,12 +6,11 @@ import com.xingyun.training.user.common.enums.account.UserTypeEnum;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
 import org.junit.jupiter.api.Test;
-import org.mapstruct.factory.Mappers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * <p> @description 单元测试：AccountConverterTest。
+ * <p> @description 单元测试：AccountConverterTest，按 given/when/then 组织。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -20,6 +19,7 @@ class AccountConverterTest {
 
     @Test
     void toResponseMasksPhone() {
+        // given
         Account account = new Account();
         account.setId(1L);
         account.getAccountInfo().setAccount("buyer01");
@@ -28,12 +28,14 @@ class AccountConverterTest {
         account.getAccountInfo().setStatus(UserStatusEnum.ENABLED);
         account.getAccountInfo().setRole(UserTypeEnum.BUYER);
 
-        AccountResponse response = Mappers.getMapper(AccountConverter.class).toResponse(account);
+        // when
+        AccountResponse response = AccountConverter.INSTANCE.toResponse(account);
 
+        // then
         assertEquals(1L, response.getAccountId());
         assertEquals("buyer01", response.getAccount());
         assertEquals("138****0001", response.getPhone());
-        assertEquals(1, response.getStatus());
-        assertEquals("BUYER", response.getRole());
+        assertEquals(UserStatusEnum.ENABLED.getCode(), response.getStatus());
+        assertEquals(UserTypeEnum.BUYER.name(), response.getRole());
     }
 }

@@ -1,10 +1,10 @@
 package com.xingyun.training.user.application.facade.cmd.impl;
 
-import com.xingyun.training.user.application.facade.cmd.AccountCmdFacade;
+import com.xingyun.training.user.application.ability.PasswordAbilityProvider;
+import com.xingyun.training.user.application.ability.TokenAbilityProvider;
 import com.xingyun.training.user.application.converter.AccountConverter;
+import com.xingyun.training.user.application.facade.cmd.AccountCmdFacade;
 import com.xingyun.training.user.application.facade.domain.AccountDomainFacade;
-import com.xingyun.training.user.domain.ability.sms.SmsAbility;
-import com.xingyun.training.user.domain.service.TokenService;
 import com.xingyun.training.user.client.domain.request.account.ChangePasswordRequest;
 import com.xingyun.training.user.client.domain.request.account.CreateAccountRequest;
 import com.xingyun.training.user.client.domain.request.account.LoginRequest;
@@ -12,20 +12,23 @@ import com.xingyun.training.user.client.domain.request.account.SmsCodeRequest;
 import com.xingyun.training.user.client.domain.response.account.AccountResponse;
 import com.xingyun.training.user.client.domain.response.account.LoginResponse;
 import com.xingyun.training.user.client.domain.response.account.SmsCodeResponse;
-import com.xingyun.training.user.common.exception.UserServiceErrorCode;
-import com.xingyun.training.user.common.exception.BizException;
-import com.xingyun.training.user.domain.aggregate.account.valueobject.LoginUser;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.common.enums.account.UserTypeEnum;
+import com.xingyun.training.user.common.exception.BizException;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+import com.xingyun.training.user.domain.ability.password.PasswordAbility;
+import com.xingyun.training.user.domain.ability.sms.SmsAbility;
+import com.xingyun.training.user.domain.ability.token.TokenAbility;
 import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
 import com.xingyun.training.user.domain.service.AccountDomainService;
-import com.xingyun.training.user.domain.service.PasswordHasher;
 import org.springframework.stereotype.Service;
 
 /**
- * <p> @description 写操作门面。
+ * <p> @description 账号写操作门面：通过 AbilityProvider 选择密码/Token 实现。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -34,37 +37,36 @@ import org.springframework.stereotype.Service;
 public class AccountCmdFacadeImpl implements AccountCmdFacade {
 
     private final AccountDomainFacade accountDomainFacade;
-    private final PasswordHasher passwordHasher;
-    private final TokenService tokenService;
-    private final AccountConverter accountConverter;
+    private final PasswordAbilityProvider passwordAbilityProvider;
+    private final TokenAbilityProvider tokenAbilityProvider;
     private final SmsAbility smsAbility;
 
     public AccountCmdFacadeImpl(AccountDomainFacade accountDomainFacade,
-                                PasswordHasher passwordHasher,
-                                TokenService tokenService,
-                                AccountConverter accountConverter,
+                                PasswordAbilityProvider passwordAbilityProvider,
+                                TokenAbilityProvider tokenAbilityProvider,
                                 SmsAbility smsAbility) {
         this.accountDomainFacade = accountDomainFacade;
-        this.passwordHasher = passwordHasher;
-        this.tokenService = tokenService;
-        this.accountConverter = accountConverter;
+        this.passwordAbilityProvider = passwordAbilityProvider;
+        this.tokenAbilityProvider = tokenAbilityProvider;
         this.smsAbility = smsAbility;
     }
 
     /**
-     * 密码登录：查账号 -> 校验状态/密码 -> 签发 JWT。
+     * 密码登录：查账号 -> 校验状态/密码 -> 签发 token。
      */
     @Override
     public LoginResponse login(LoginRequest request) {
         String accountName = AccountDomainService.normalizeAccount(request.getAccount());
         Account account = accountDomainFacade.getByAccount(accountName);
-        AccountDomainService.checkLogin(account, request.getPassword(), passwordHasher);
+        PasswordAbility passwordAbility = passwordAbilityProvider.getDefault();
+        AccountDomainService.checkLogin(account, request.getPassword(), passwordAbility);
 
         AccountInfo info = account.getAccountInfo();
-        LoginUser loginUser = new LoginUser(account.getId(), account.getId(),
+        UserContext userContext = new UserContext(account.getId(), account.getId(),
                 info.getRole().name(), info.getName());
+        TokenAbility tokenAbility = tokenAbilityProvider.getDefault();
         LoginResponse response = new LoginResponse();
-        response.setToken(tokenService.issue(loginUser));
+        response.setToken(tokenAbility.issue(userContext));
         response.setAccountId(account.getId());
         response.setUserId(account.getId());
         response.setRole(info.getRole().name());
@@ -73,7 +75,7 @@ public class AccountCmdFacadeImpl implements AccountCmdFacade {
     }
 
     /**
-     * 创建账号：账号唯一、密码 BCrypt、默认启用。
+     * 创建账号：账号唯一、密码由 PasswordAbility 加密、默认启用。
      */
     @Override
     public AccountResponse create(CreateAccountRequest request) {
@@ -83,30 +85,26 @@ public class AccountCmdFacadeImpl implements AccountCmdFacade {
         Account account = new Account();
         AccountInfo info = account.getAccountInfo();
         info.setAccount(request.getAccount().trim());
-        info.setPassword(Password.of(passwordHasher.encode(request.getPassword())));
+        info.setPassword(Password.of(passwordAbilityProvider.getDefault().encode(request.getPassword())));
         info.setName(request.getName());
-        info.setPhone(com.xingyun.training.user.domain.aggregate.account.valueobject.Phone.of(request.getPhone()));
+        info.setPhone(Phone.of(request.getPhone()));
         info.setStatus(UserStatusEnum.ENABLED);
-        try {
-            info.setRole(UserTypeEnum.from(request.getRole()));
-        } catch (IllegalArgumentException e) {
-            throw new BizException(UserServiceErrorCode.PARAM_ERROR, "角色只能是 BUYER/SELLER");
-        }
-        return accountConverter.toResponse(accountDomainFacade.create(account));
+        info.setRole(UserTypeEnum.from(request.getRole()));
+        return AccountConverter.INSTANCE.toResponse(accountDomainFacade.create(account));
     }
 
     /** 修改密码。 */
     @Override
     public void changePassword(Long accountId, ChangePasswordRequest request) {
         // TODO 第一周作业：参考 AccountDomainFacade.changePassword
-        throw new UnsupportedOperationException("TODO: 第一周作业 - 实现账号改密");
+        throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
     }
 
     /** 修改状态。 */
     @Override
     public void updateStatus(Long accountId, Integer status) {
         // TODO 第一周作业：UserStatusEnum.from + AccountDomainFacade.updateStatus
-        throw new UnsupportedOperationException("TODO: 第一周作业 - 实现账号启停");
+        throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
     }
 
     /** 登出。 */

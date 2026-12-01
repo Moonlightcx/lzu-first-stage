@@ -5,8 +5,10 @@ import com.xingyun.training.user.common.domain.dto.seller.SellerDTO;
 import com.xingyun.training.user.common.util.MaskUtil;
 import com.xingyun.training.user.domain.aggregate.seller.root.Seller;
 import org.mapstruct.AfterMapping;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 import org.mapstruct.MappingTarget;
 
 /**
@@ -15,8 +17,12 @@ import org.mapstruct.MappingTarget;
  * @author : 训练项目组
  * @date : 2026-11-29
  **/
-@Mapper(componentModel = "spring")
+@Mapper(builder = @Builder(disableBuilder = true))
 public interface SellerConverter {
+
+    /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
+    SellerConverter INSTANCE = Mappers.getMapper(SellerConverter.class);
+
 
     /** 转换为 Response。 */
     @Mapping(target = "sellerId", source = "id")

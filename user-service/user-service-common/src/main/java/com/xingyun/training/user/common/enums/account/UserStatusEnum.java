@@ -1,5 +1,8 @@
 package com.xingyun.training.user.common.enums.account;
 
+import com.xingyun.training.user.common.exception.BizException;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+
 /**
  * <p> @description 用户状态枚举。
  *
@@ -10,6 +13,7 @@ public enum UserStatusEnum {
     ENABLED(1),
     DISABLED(0);
 
+    /** 状态码 */
     private final int code;
 
     UserStatusEnum(int code) {
@@ -20,10 +24,18 @@ public enum UserStatusEnum {
         return code;
     }
 
+    /**
+     * 从状态码解析；未知状态统一抛业务异常。
+     */
     public static UserStatusEnum from(Integer code) {
         if (code == null) {
             return null;
         }
-        return code == 1 ? ENABLED : DISABLED;
+        for (UserStatusEnum status : values()) {
+            if (status.code == code) {
+                return status;
+            }
+        }
+        throw new BizException(UserServiceErrorCode.STATUS_INVALID);
     }
 }

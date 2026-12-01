@@ -6,8 +6,10 @@ import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
 import com.xingyun.training.user.infrastructure.db.entity.AccountPO;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 /**
  * <p> @description 账号 Domain <-> PO 转换器（MapStruct）。
@@ -16,8 +18,12 @@ import org.mapstruct.Mapping;
  * @author : 训练项目组
  * @date : 2026-11-29
  **/
-@Mapper(componentModel = "spring")
+@Mapper(builder = @Builder(disableBuilder = true))
 public interface AccountPOConverter {
+
+    /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
+    AccountPOConverter INSTANCE = Mappers.getMapper(AccountPOConverter.class);
+
 
     /** 转换为 PO。 */
     @Mapping(target = "account", source = "accountInfo.account")

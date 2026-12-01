@@ -1,5 +1,7 @@
 package com.xingyun.training.user.application.facade.impl.seller;
 
+import com.xingyun.training.user.common.util.ResponseUtil;
+
 import com.xingyun.training.user.application.facade.cmd.SellerCmdFacade;
 import com.xingyun.training.user.application.facade.query.SellerQueryFacade;
 import com.xingyun.training.user.client.domain.request.account.UpdateStatusRequest;
@@ -31,37 +33,37 @@ public class SellerFacadeImpl implements SellerFacade {
     /** 注册。 */
     @Override
     public ApiResponse<SellerResponse> register(RegisterSellerRequest request) {
-        return ApiResponse.success(sellerCmdFacade.register(request));
+        return ResponseUtil.success(sellerCmdFacade.register(request));
     }
 
     /** 查询当前用户。 */
     @Override
     public ApiResponse<SellerResponse> me() {
-        return ApiResponse.success(sellerQueryFacade.me());
+        return ResponseUtil.success(sellerQueryFacade.me());
     }
 
     /** 查询详情。 */
     @Override
     public ApiResponse<SellerResponse> detail(Long sellerId) {
-        return ApiResponse.success(sellerQueryFacade.detail(sellerId));
+        return ResponseUtil.success(sellerQueryFacade.detail(sellerId));
     }
 
     /** 分页查询。 */
     @Override
     public ApiResponse<PageResult<SellerResponse>> page(int page, int size, String keyword, Integer status) {
-        return ApiResponse.success(sellerQueryFacade.page(page, size, keyword, status));
+        return ResponseUtil.success(sellerQueryFacade.page(page, size, keyword, status));
     }
 
     /** 修改资料。 */
     @Override
     public ApiResponse<SellerResponse> update(Long sellerId, UpdateSellerRequest request) {
-        return ApiResponse.success(sellerCmdFacade.update(sellerId, request));
+        return ResponseUtil.success(sellerCmdFacade.update(sellerId, request));
     }
 
     /** 修改状态。 */
     @Override
     public ApiResponse<Void> updateStatus(Long sellerId, UpdateStatusRequest request) {
         sellerCmdFacade.updateStatus(sellerId, request.getStatus());
-        return ApiResponse.success();
+        return ResponseUtil.success();
     }
 }

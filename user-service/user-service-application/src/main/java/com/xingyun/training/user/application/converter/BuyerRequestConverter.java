@@ -6,7 +6,9 @@ import com.xingyun.training.user.application.domain.request.buyer.UpdateBuyerSta
 import com.xingyun.training.user.client.domain.request.buyer.RegisterBuyerRequest;
 import com.xingyun.training.user.client.domain.request.buyer.UpdateBuyerRequest;
 import com.xingyun.training.user.client.domain.request.account.UpdateStatusRequest;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
 
 /**
  * <p> @description 买家 RequestVO -> Request 转换器。
@@ -14,8 +16,12 @@ import org.mapstruct.Mapper;
  * @author : 训练项目组
  * @date : 2026-11-29
  **/
-@Mapper(componentModel = "spring")
+@Mapper(builder = @Builder(disableBuilder = true))
 public interface BuyerRequestConverter {
+
+    /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
+    BuyerRequestConverter INSTANCE = Mappers.getMapper(BuyerRequestConverter.class);
+
     /** 转换为 Request。 */
 
     RegisterBuyerRequest toRequest(RegisterBuyerRequestVO vo);

@@ -29,7 +29,7 @@ public final class SellerDomainService {
 
     public static void assertEnabled(Seller seller) {
         if (seller.getSellerInfo().getStatus() == UserStatusEnum.DISABLED) {
-            throw new BizException(UserServiceErrorCode.FORBIDDEN, "卖家已禁用");
+            throw new BizException(UserServiceErrorCode.SELLER_DISABLED);
         }
     }
 

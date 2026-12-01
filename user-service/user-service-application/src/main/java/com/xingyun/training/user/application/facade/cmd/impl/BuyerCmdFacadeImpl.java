@@ -17,7 +17,7 @@ import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
 import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import com.xingyun.training.user.domain.service.BuyerDomainService;
-import com.xingyun.training.user.domain.service.PasswordHasher;
+import com.xingyun.training.user.application.ability.PasswordAbilityProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,17 +32,14 @@ public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
 
     private final AccountDomainFacade accountDomainFacade;
     private final BuyerDomainFacade buyerDomainFacade;
-    private final PasswordHasher passwordHasher;
-    private final BuyerConverter buyerConverter;
+    private final PasswordAbilityProvider passwordAbilityProvider;
 
     public BuyerCmdFacadeImpl(AccountDomainFacade accountDomainFacade,
                               BuyerDomainFacade buyerDomainFacade,
-                              PasswordHasher passwordHasher,
-                              BuyerConverter buyerConverter) {
+                              PasswordAbilityProvider passwordAbilityProvider) {
         this.accountDomainFacade = accountDomainFacade;
         this.buyerDomainFacade = buyerDomainFacade;
-        this.passwordHasher = passwordHasher;
-        this.buyerConverter = buyerConverter;
+        this.passwordAbilityProvider = passwordAbilityProvider;
     }
 
     /**
@@ -58,7 +55,7 @@ public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
         Account account = new Account();
         AccountInfo info = account.getAccountInfo();
         info.setAccount(request.getAccount().trim());
-        info.setPassword(Password.of(passwordHasher.encode(request.getPassword())));
+        info.setPassword(Password.of(passwordAbilityProvider.getDefault().encode(request.getPassword())));
         info.setName(request.getName());
         info.setPhone(Phone.of(request.getPhone()));
         info.setStatus(UserStatusEnum.ENABLED);
@@ -67,7 +64,7 @@ public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
 
         Buyer buyer = BuyerDomainService.create(savedAccount, request.getName(), request.getPhone());
         Buyer savedBuyer = buyerDomainFacade.create(buyer);
-        return buyerConverter.toResponse(savedBuyer);
+        return BuyerConverter.INSTANCE.toResponse(savedBuyer);
     }
 
     /** 修改资料。 */
@@ -75,7 +72,7 @@ public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
     public BuyerResponse update(Long buyerId, UpdateBuyerRequest request) {
         buyerDomainFacade.update(buyerId, buyer -> BuyerDomainService.updateProfile(
                 buyer, request.getName(), request.getPhone(), request.getCooperationStatus()));
-        return buyerConverter.toResponse(buyerDomainFacade.getById(buyerId));
+        return BuyerConverter.INSTANCE.toResponse(buyerDomainFacade.getById(buyerId));
     }
 
     /** 修改状态。 */
@@ -83,7 +80,7 @@ public class BuyerCmdFacadeImpl implements BuyerCmdFacade {
     public void updateStatus(Long buyerId, Integer status) {
         UserStatusEnum userStatus = UserStatusEnum.from(status);
         if (userStatus == null) {
-            throw new BizException(UserServiceErrorCode.PARAM_ERROR, "状态只能是 1/0");
+            throw new BizException(UserServiceErrorCode.STATUS_INVALID);
         }
         buyerDomainFacade.updateStatus(buyerId, userStatus);
     }

@@ -1,21 +1,20 @@
 package com.xingyun.training.user.application.facade.cmd.impl;
 
-import com.xingyun.training.user.application.converter.AccountConverter;
-import com.xingyun.training.user.application.facade.cmd.impl.AccountCmdFacadeImpl;
+import com.xingyun.training.user.application.ability.PasswordAbilityProvider;
+import com.xingyun.training.user.application.ability.TokenAbilityProvider;
 import com.xingyun.training.user.application.facade.domain.AccountDomainFacade;
 import com.xingyun.training.user.client.domain.request.account.LoginRequest;
 import com.xingyun.training.user.client.domain.response.account.LoginResponse;
-import com.xingyun.training.user.common.exception.UserServiceErrorCode;
-import com.xingyun.training.user.common.exception.BizException;
-import com.xingyun.training.user.domain.aggregate.account.valueobject.LoginUser;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.common.enums.account.UserTypeEnum;
+import com.xingyun.training.user.common.exception.BizException;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+import com.xingyun.training.user.domain.ability.password.PasswordAbility;
+import com.xingyun.training.user.domain.ability.sms.SmsAbility;
+import com.xingyun.training.user.domain.ability.token.TokenAbility;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
-import com.xingyun.training.user.domain.service.PasswordHasher;
-import com.xingyun.training.user.domain.ability.sms.SmsAbility;
-import com.xingyun.training.user.domain.service.TokenService;
-import org.mapstruct.factory.Mappers;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * <p> @description 单元测试：AccountCmdFacadeImplTest。
+ * <p> @description 单元测试：AccountCmdFacadeImplTest，按 given/when/then 组织。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -33,15 +32,23 @@ import static org.mockito.Mockito.when;
 class AccountCmdFacadeImplTest {
 
     private final AccountDomainFacade accountDomainFacade = mock(AccountDomainFacade.class);
-    private final PasswordHasher passwordHasher = mock(PasswordHasher.class);
-    private final TokenService tokenService = mock(TokenService.class);
-
-    private final AccountConverter accountConverter = Mappers.getMapper(AccountConverter.class);
+    private final PasswordAbility passwordAbility = mock(PasswordAbility.class);
+    private final TokenAbility tokenAbility = mock(TokenAbility.class);
+    private final PasswordAbilityProvider passwordAbilityProvider = mock(PasswordAbilityProvider.class);
+    private final TokenAbilityProvider tokenAbilityProvider = mock(TokenAbilityProvider.class);
     private final SmsAbility smsAbility = mock(SmsAbility.class);
 
-    private final AccountCmdFacadeImpl facade =
-            new AccountCmdFacadeImpl(accountDomainFacade, passwordHasher, tokenService, accountConverter, smsAbility);
+    private final AccountCmdFacadeImpl facade = new AccountCmdFacadeImpl(
+            accountDomainFacade, passwordAbilityProvider, tokenAbilityProvider, smsAbility);
 
+    {
+        when(passwordAbilityProvider.getDefault()).thenReturn(passwordAbility);
+        when(tokenAbilityProvider.getDefault()).thenReturn(tokenAbility);
+    }
+
+    /**
+     * 构造一个启用状态的买家账号。
+     */
     private Account account() {
         Account account = new Account();
         account.setId(1L);
@@ -55,16 +62,18 @@ class AccountCmdFacadeImplTest {
 
     @Test
     void loginSuccess() {
+        // given
         when(accountDomainFacade.getByAccount("buyer01")).thenReturn(account());
-        when(passwordHasher.matches("123456", "hash")).thenReturn(true);
-        when(tokenService.issue(any(LoginUser.class))).thenReturn("token");
-
+        when(passwordAbility.matches("123456", "hash")).thenReturn(true);
+        when(tokenAbility.issue(any(UserContext.class))).thenReturn("token");
         LoginRequest request = new LoginRequest();
         request.setAccount("buyer01");
         request.setPassword("123456");
 
+        // when
         LoginResponse response = facade.login(request);
 
+        // then
         assertEquals("token", response.getToken());
         assertEquals(1L, response.getAccountId());
         assertEquals("BUYER", response.getRole());
@@ -72,26 +81,32 @@ class AccountCmdFacadeImplTest {
 
     @Test
     void loginWrongPassword() {
+        // given
         when(accountDomainFacade.getByAccount("buyer01")).thenReturn(account());
-        when(passwordHasher.matches("bad", "hash")).thenReturn(false);
-
+        when(passwordAbility.matches("bad", "hash")).thenReturn(false);
         LoginRequest request = new LoginRequest();
         request.setAccount("buyer01");
         request.setPassword("bad");
 
+        // when
         BizException ex = assertThrows(BizException.class, () -> facade.login(request));
+
+        // then
         assertEquals(UserServiceErrorCode.LOGIN_FAILED.getCode(), ex.getCode());
     }
 
     @Test
     void loginAccountNotFound() {
+        // given
         when(accountDomainFacade.getByAccount("nobody")).thenReturn(null);
-
         LoginRequest request = new LoginRequest();
         request.setAccount("nobody");
         request.setPassword("123456");
 
+        // when
         BizException ex = assertThrows(BizException.class, () -> facade.login(request));
+
+        // then
         assertEquals(UserServiceErrorCode.LOGIN_FAILED.getCode(), ex.getCode());
     }
 }

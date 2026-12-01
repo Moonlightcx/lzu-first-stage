@@ -72,12 +72,13 @@ cd user-service
 cat README.md
 ```
 
-user-service 默认 H2 启动，无需 MySQL/Nacos：
+从仓库根目录使用 Java 21 构建并启动用户服务。默认 `local` 使用内存 H2。
 
 ```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@21
-export PATH=$JAVA_HOME/bin:$PATH
-mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run
+mvn -f user-service/pom.xml -DskipTests clean package
+java -jar user-service/user-service-server/target/user-service-server-1.0.0-SNAPSHOT.jar
 ```
 
 Swagger：http://localhost:8081/swagger-ui.html
+
+本地 Nacos、持久化 H2 和内部 `dev` 环境的启动方式见 [环境配置与启动](tools/README.md)。

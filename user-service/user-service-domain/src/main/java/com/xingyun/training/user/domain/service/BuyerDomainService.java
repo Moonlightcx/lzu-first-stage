@@ -1,6 +1,7 @@
 package com.xingyun.training.user.domain.service;
 
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
+import com.xingyun.training.user.common.enums.buyer.CooperationStatusEnum;
 import com.xingyun.training.user.common.exception.BizException;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
@@ -26,7 +27,7 @@ public final class BuyerDomainService {
         buyer.getBuyerInfo().setName(name);
         buyer.getBuyerInfo().setPhone(phone);
         buyer.getBuyerInfo().setStatus(UserStatusEnum.ENABLED);
-        buyer.getBuyerInfo().setCooperationStatus(1);
+        buyer.getBuyerInfo().setCooperationStatus(CooperationStatusEnum.IN_PROGRESS.getCode());
         return buyer;
     }
 
@@ -35,7 +36,7 @@ public final class BuyerDomainService {
      */
     public static void assertEnabled(Buyer buyer) {
         if (buyer.getBuyerInfo().getStatus() == UserStatusEnum.DISABLED) {
-            throw new BizException(UserServiceErrorCode.FORBIDDEN, "买家已禁用");
+            throw new BizException(UserServiceErrorCode.BUYER_DISABLED);
         }
     }
 
@@ -50,7 +51,7 @@ public final class BuyerDomainService {
             buyer.getBuyerInfo().setPhone(phone);
         }
         if (cooperationStatus != null) {
-            buyer.getBuyerInfo().setCooperationStatus(cooperationStatus);
+            buyer.getBuyerInfo().setCooperationStatus(CooperationStatusEnum.from(cooperationStatus).getCode());
         }
     }
 }

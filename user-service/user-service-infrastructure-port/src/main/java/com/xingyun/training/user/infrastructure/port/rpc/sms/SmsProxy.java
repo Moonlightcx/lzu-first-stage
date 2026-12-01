@@ -1,5 +1,6 @@
 package com.xingyun.training.user.infrastructure.port.rpc.sms;
 
+import com.xingyun.training.user.common.domain.constants.SmsConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class SmsProxy {
     private final RestClient restClient;
     private final String url;
 
-    public SmsProxy(@Value("${app.sms.url:http://localhost:9999/mock/sms}") String url) {
+    public SmsProxy(@Value("${app.sms.url:" + SmsConstants.DEFAULT_URL + "}") String url) {
         this.restClient = RestClient.create();
         this.url = url;
     }
@@ -37,7 +38,7 @@ public class SmsProxy {
         } catch (Exception e) {
             log.warn("调用短信服务失败，降级返回 mock 验证码: {}", e.getMessage());
             SmsSendResponse response = new SmsSendResponse();
-            response.setCode("123456");
+            response.setCode(SmsConstants.MOCK_CODE);
             return response;
         }
     }

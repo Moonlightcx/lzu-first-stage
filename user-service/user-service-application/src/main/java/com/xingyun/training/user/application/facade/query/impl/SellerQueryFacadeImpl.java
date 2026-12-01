@@ -1,5 +1,8 @@
 package com.xingyun.training.user.application.facade.query.impl;
 
+import com.xingyun.training.user.common.exception.BizException;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+
 import com.xingyun.training.user.application.facade.query.SellerQueryFacade;
 import com.xingyun.training.user.client.domain.response.seller.SellerResponse;
 import com.xingyun.training.user.common.domain.dto.PageResult;
@@ -18,20 +21,20 @@ public class SellerQueryFacadeImpl implements SellerQueryFacade {
     @Override
     public SellerResponse me() {
         // TODO 第一周作业：参考 BuyerQueryFacadeImpl.me
-        throw new UnsupportedOperationException("TODO: 第一周作业 - 实现卖家当前用户查询");
+        throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
     }
 
     /** 查询详情。 */
     @Override
     public SellerResponse detail(Long sellerId) {
         // TODO 第一周作业：参考 BuyerQueryFacadeImpl.detail
-        throw new UnsupportedOperationException("TODO: 第一周作业 - 实现卖家详情");
+        throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
     }
 
     /** 分页查询。 */
     @Override
     public PageResult<SellerResponse> page(int page, int size, String keyword, Integer status) {
         // TODO 第一周作业：参考 BuyerQueryFacadeImpl.page
-        throw new UnsupportedOperationException("TODO: 第一周作业 - 实现卖家分页");
+        throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
     }
 }

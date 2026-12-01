@@ -1,5 +1,7 @@
 package com.xingyun.training.user.application.config;
 
+import com.xingyun.training.user.common.util.ResponseUtil;
+
 import com.xingyun.training.user.common.domain.response.ApiResponse;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.common.exception.BizException;
@@ -24,13 +26,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BizException.class)
     public ResponseEntity<ApiResponse<Void>> handleBiz(BizException e) {
         return ResponseEntity.status(toStatus(e.getCode()))
-                .body(ApiResponse.error(e.getCode(), e.getMessage()));
+                .body(ResponseUtil.error(e.getCode(), e.getMessage()));
     }
 
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<ApiResponse<Void>> handleDuplicate(DuplicateKeyException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error(UserServiceErrorCode.CONFLICT.getCode(), "账号或手机号已存在"));
+                .body(ResponseUtil.error(UserServiceErrorCode.DUPLICATE_ACCOUNT_OR_PHONE));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -38,26 +40,43 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .findFirst()
                 .map(err -> err.getField() + " " + err.getDefaultMessage())
-                .orElse("参数错误");
+                .orElse(UserServiceErrorCode.PARAM_ERROR.getMessage());
         return ResponseEntity.badRequest()
-                .body(ApiResponse.error(UserServiceErrorCode.PARAM_ERROR.getCode(), message));
+                .body(ResponseUtil.error(UserServiceErrorCode.PARAM_ERROR.getCode(), message));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleOther(Exception e) {
         log.error("unexpected error", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(UserServiceErrorCode.INTERNAL_ERROR.getCode(), "系统异常"));
+                .body(ResponseUtil.error(UserServiceErrorCode.INTERNAL_ERROR));
     }
 
     private HttpStatus toStatus(int code) {
-        return switch (code) {
-            case 401, 1002 -> HttpStatus.UNAUTHORIZED;
-            case 403, 1003 -> HttpStatus.FORBIDDEN;
-            case 404, 2001, 3001 -> HttpStatus.NOT_FOUND;
-            case 409, 1001, 1004 -> HttpStatus.CONFLICT;
-            case 500 -> HttpStatus.INTERNAL_SERVER_ERROR;
-            default -> HttpStatus.BAD_REQUEST;
-        };
+        if (code == UserServiceErrorCode.UNAUTHORIZED.getCode()
+                || code == UserServiceErrorCode.LOGIN_FAILED.getCode()) {
+            return HttpStatus.UNAUTHORIZED;
+        }
+        if (code == UserServiceErrorCode.FORBIDDEN.getCode()
+                || code == UserServiceErrorCode.ACCOUNT_DISABLED.getCode()
+                || code == UserServiceErrorCode.BUYER_DISABLED.getCode()
+                || code == UserServiceErrorCode.SELLER_DISABLED.getCode()) {
+            return HttpStatus.FORBIDDEN;
+        }
+        if (code == UserServiceErrorCode.NOT_FOUND.getCode()
+                || code == UserServiceErrorCode.BUYER_NOT_FOUND.getCode()
+                || code == UserServiceErrorCode.SELLER_NOT_FOUND.getCode()) {
+            return HttpStatus.NOT_FOUND;
+        }
+        if (code == UserServiceErrorCode.CONFLICT.getCode()
+                || code == UserServiceErrorCode.ACCOUNT_EXISTS.getCode()
+                || code == UserServiceErrorCode.PHONE_EXISTS.getCode()
+                || code == UserServiceErrorCode.DUPLICATE_ACCOUNT_OR_PHONE.getCode()) {
+            return HttpStatus.CONFLICT;
+        }
+        if (code == UserServiceErrorCode.INTERNAL_ERROR.getCode()) {
+            return HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+        return HttpStatus.BAD_REQUEST;
     }
 }

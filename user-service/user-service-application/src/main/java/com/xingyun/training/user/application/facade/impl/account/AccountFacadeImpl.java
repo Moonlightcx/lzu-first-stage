@@ -1,6 +1,8 @@
 package com.xingyun.training.user.application.facade.impl.account;
 
-import com.xingyun.training.user.application.config.UserContext;
+import com.xingyun.training.user.common.util.ResponseUtil;
+
+import com.xingyun.training.user.application.config.UserContextHolder;
 import com.xingyun.training.user.application.facade.cmd.AccountCmdFacade;
 import com.xingyun.training.user.application.facade.query.AccountQueryFacade;
 import com.xingyun.training.user.client.domain.request.account.ChangePasswordRequest;
@@ -16,7 +18,7 @@ import com.xingyun.training.user.common.domain.dto.PageResult;
 import com.xingyun.training.user.common.domain.response.ApiResponse;
 import com.xingyun.training.user.common.exception.BizException;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
-import com.xingyun.training.user.domain.aggregate.account.valueobject.LoginUser;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,26 +43,26 @@ public class AccountFacadeImpl implements AccountFacade {
     /** 创建。 */
     @Override
     public ApiResponse<AccountResponse> create(CreateAccountRequest request) {
-        return ApiResponse.success(accountCmdFacade.create(request));
+        return ResponseUtil.success(accountCmdFacade.create(request));
     }
 
     /** 登录。 */
     @Override
     public ApiResponse<LoginResponse> login(LoginRequest request) {
-        return ApiResponse.success(accountCmdFacade.login(request));
+        return ResponseUtil.success(accountCmdFacade.login(request));
     }
 
     /** 登出。 */
     @Override
     public ApiResponse<Void> logout() {
         accountCmdFacade.logout();
-        return ApiResponse.success();
+        return ResponseUtil.success();
     }
 
     /** 查询当前用户。 */
     @Override
     public ApiResponse<AccountResponse> me() {
-        return ApiResponse.success(accountQueryFacade.me());
+        return ResponseUtil.success(accountQueryFacade.me());
     }
 
     /**
@@ -68,7 +70,7 @@ public class AccountFacadeImpl implements AccountFacade {
      */
     @Override
     public ApiResponse<AccountResponse> detail(Long accountId) {
-        return ApiResponse.success(accountQueryFacade.detail(accountId));
+        return ResponseUtil.success(accountQueryFacade.detail(accountId));
     }
 
     /**
@@ -76,7 +78,7 @@ public class AccountFacadeImpl implements AccountFacade {
      */
     @Override
     public ApiResponse<PageResult<AccountResponse>> page(int page, int size, String keyword, Integer status) {
-        return ApiResponse.success(accountQueryFacade.page(page, size, keyword, status));
+        return ResponseUtil.success(accountQueryFacade.page(page, size, keyword, status));
     }
 
     /**
@@ -84,34 +86,34 @@ public class AccountFacadeImpl implements AccountFacade {
      */
     @Override
     public ApiResponse<Void> updateStatus(Long accountId, UpdateStatusRequest request) {
-        LoginUser current = UserContext.get();
+        UserContext current = UserContextHolder.get();
         if (current == null) {
             throw new BizException(UserServiceErrorCode.UNAUTHORIZED);
         }
         if (!current.getAccountId().equals(accountId)) {
-            throw new BizException(UserServiceErrorCode.FORBIDDEN, "只能操作自己的账号");
+            throw new BizException(UserServiceErrorCode.ONLY_OPERATE_SELF_ACCOUNT);
         }
         accountCmdFacade.updateStatus(accountId, request.getStatus());
-        return ApiResponse.success();
+        return ResponseUtil.success();
     }
 
     /** 修改密码。 */
     @Override
     public ApiResponse<Void> changePassword(Long accountId, ChangePasswordRequest request) {
-        LoginUser current = UserContext.get();
+        UserContext current = UserContextHolder.get();
         if (current == null) {
             throw new BizException(UserServiceErrorCode.UNAUTHORIZED);
         }
         if (!current.getAccountId().equals(accountId)) {
-            throw new BizException(UserServiceErrorCode.FORBIDDEN, "只能修改自己的密码");
+            throw new BizException(UserServiceErrorCode.ONLY_MODIFY_SELF_PASSWORD);
         }
         accountCmdFacade.changePassword(accountId, request);
-        return ApiResponse.success();
+        return ResponseUtil.success();
     }
 
     /** 发送短信验证码。 */
     @Override
     public ApiResponse<SmsCodeResponse> sendSmsCode(SmsCodeRequest request) {
-        return ApiResponse.success(accountCmdFacade.sendSmsCode(request));
+        return ResponseUtil.success(accountCmdFacade.sendSmsCode(request));
     }
 }

@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class LoginUser {
+public class UserContext {
     /** 账号 id */
     private Long accountId;
     /** 用户 id（本示例与 accountId 相同） */

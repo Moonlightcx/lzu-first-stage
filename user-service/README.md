@@ -10,40 +10,31 @@ Java 21 + Spring Boot 3.2.12 + Spring Cloud 2023.0.3 + Spring Cloud Alibaba 2023
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export PATH=$JAVA_HOME/bin:$PATH
-mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run
+mvn -f user-service/pom.xml -DskipTests clean package
+java -jar user-service/user-service-server/target/user-service-server-1.0.0-SNAPSHOT.jar
 ```
 
-配置使用 **bootstrap.yml + bootstrap-local/mysql/nacos.yml**（与示例项目一致）：默认 `local` 使用 H2；`mysql`/`nacos` 用对应 profile。默认使用 H2 内存库，无需 MySQL/Nacos：
+默认 `local` 使用内存 H2。可以切换到独立 H2 与本机 Nacos，`dev` 使用内部 MySQL 与 Nacos。详见 [环境配置与启动](../tools/README.md)。
 
 - Swagger：http://localhost:8081/swagger-ui.html
 - H2 Console：http://localhost:8081/h2-console
 - Health：http://localhost:8081/actuator/health
-
-MySQL：
-
-```bash
-mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring-boot.run.profiles=mysql
-```
-
-Nacos（可选）：
-
-```bash
-mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring-boot.run.profiles=nacos
-```
 
 ## 2. 模块
 
 | 模块 | 放什么 |
 |---|---|
 | user-service-client | client/facade + client/domain/request、response |
-| user-service-common | common/domain/dto、domain/response、enums、exception、util |
-| user-service-domain | domain/aggregate（root/entity/valueobject/repository）、domain/service、domain/ability；Buyer/Seller 复用 AccountInfo |
-| user-service-application | application/controller、facade（cmd/query/domain/impl）、converter、config |
+| user-service-common | common/domain/dto、domain/response、domain/constants、enums、exception、util（含 ResponseUtil） |
+| user-service-domain | domain/aggregate（root/entity/valueobject/repository）、domain/service、domain/ability（token/password/sms）；Buyer/Seller 复用 AccountInfo |
+| user-service-application | application/controller、facade（cmd/query/domain/impl）、converter、config、ability（provider） |
 | user-service-infrastructure | PO、Mapper、RepositoryImpl、MapStruct POConverter |
-| user-service-infrastructure-port | security（BCrypt/JWT）、rpc/sms（外部短信代理示例） |
-| user-service-server | 启动类、bootstrap.yml、bootstrap-local/mysql/nacos.yml、schema.sql |
+| user-service-infrastructure-port | ability/token（JWT）、ability/password（BCrypt）、rpc/sms（外部短信代理示例） |
+| user-service-server | 启动类、bootstrap.yml、bootstrap-local/dev.yml、schema.sql |
 
 聚合关系：`Account` 持有 `AccountInfo`；`Buyer`/`Seller` 持有 `BuyerInfo`/`SellerInfo` + 同一个 `AccountInfo` 实体。查询买家/卖家时由 DomainFacade 把账号信息回填，避免复制账号字段。
+
+Converter 使用 `INSTANCE = Mappers.getMapper(...)` 静态引入，不做 Spring 注入；异常统一由 `UserServiceErrorCode` 枚举定义，分页/短信/认证等魔法值已收敛到常量类。`ApiResponse` 只承载数据，构造统一走 `ResponseUtil`；`UserContext` 是 account 值对象，`UserContextHolder` 负责 ThreadLocal。
 
 ## 3. 接口
 
@@ -85,7 +76,7 @@ mvn -f user-service/pom.xml -pl user-service-server -am spring-boot:run -Dspring
 - client 下 AccountFacade、BuyerFacade、SellerFacade 全部接口定义。
 - 账号/买家的 Request/Response。
 - 登录（AccountCmdFacadeImpl.login）、注册买家（BuyerCmdFacadeImpl.register）、当前用户（AccountQueryFacadeImpl.me、BuyerQueryFacadeImpl.me）的关键实现。
-- JWT 签发/解析、TokenInterceptor、BCryptPasswordHasher。
+- TokenAbility（JWT 实现）、PasswordAbility（BCrypt 实现）、TokenInterceptor。
 - Account/Buyer 的 PO、Mapper、RepositoryImpl、Converter。
 - H2 启动 + schema.sql + Swagger。
 
@@ -128,8 +119,8 @@ mvn -f user-service/pom.xml clean test
 | application | AccountConverterTest | 账号响应/手机号脱敏 |
 | application | BuyerConverterTest | 买家响应/手机号脱敏 |
 | application | AccountCmdFacadeImplTest | 登录成功/密码错误/账号不存在（Mockito） |
-| infrastructure-port | JwtTokenServiceTest | 签发/解析 |
-| infrastructure-port | BCryptPasswordHasherTest | 加密/校验 |
+| infrastructure-port | JwtTokenAbilityImplTest | 签发/解析 |
+| infrastructure-port | BCryptPasswordAbilityImplTest | 加密/校验 |
 | server | UserServiceApplicationTests | Spring 上下文 |
 | server | BuyerRegisterIntegrationTest | 注册 → 登录 → /me 全链路 |
 | server | SmsCodeIntegrationTest | 短信验证码外部调用/降级 |
@@ -161,6 +152,6 @@ curl http://localhost:8081/api/buyers/me \
 ## 7. 说明
 
 - 包名使用 com.xingyun.training.user，避免和生产 user-service 冲突。
-- 生产版的 xyboot、bigbang basic、foco、RocketMQ、XXL-Job 已移除；MapStruct 保留用于 converter。
+- 生产版的 xyboot、bigbang basic、foco、RocketMQ、XXL-Job 已移除；MapStruct 保留用于 converter，静态 `INSTANCE` 使用。
 - 第一阶段不引 MQ/Job/分布式锁/Seata；支付域用本地事务 + 补偿。
 - 每周五从学员 PR 中选 1–2 个合入 main；下周从 main 拉分支，复用已合并的接口。

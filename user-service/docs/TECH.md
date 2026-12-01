@@ -114,7 +114,7 @@
         → AccountDomainFacade.getByAccount
           → AccountRepository.findByAccount
         → Account.verifyPassword(BCrypt)
-        → TokenService.issue(LoginUser)
+        → TokenAbility.issue(UserContext)
       ← LoginResponse(token, accountId, role, name)
 
 ### 6.2 注册买家
@@ -129,7 +129,7 @@
 ### 6.3 当前用户
 
     Client（Bearer token）→ TokenInterceptor
-      → TokenService.parse → UserContext
+      → TokenAbility.parse → UserContextHolder
       → AccountQueryFacade.me → AccountRepository.findById
 
 ## 7. 接口设计
@@ -169,16 +169,16 @@
 ### 8.1 密码
 
 - BCryptPasswordEncoder（strength 10）。
-- 领域层只依赖 PasswordHasher 接口；实现放 infrastructure-port/security。
+- 领域层只依赖 PasswordAbility 接口；实现放 infrastructure-port/ability/password。
 - 不返回密码 hash；日志不打印密码。
 
 ### 8.2 Token
 
 - JWT HS256；claims：accountId、userId、role、name、exp。
-- secret 放 bootstrap.yml / Nacos；至少 32 字节。
-- TokenService 接口在 domain/service；JwtTokenService 实现在 infrastructure-port/security。
+- 本地密钥在 bootstrap-local.yml 中配置。dev 从 Nacos 或部署环境传入，至少 32 字节。
+- TokenAbility 接口在 domain/ability/token；JwtTokenAbilityImpl 实现在 infrastructure-port/ability/token。
 - TokenInterceptor 校验 Authorization: Bearer；白名单：登录、注册、健康检查、Swagger、H2 console。
-- UserContext 使用 ThreadLocal，afterCompletion 清理。
+- UserContext 是 account 值对象；UserContextHolder 使用 ThreadLocal，afterCompletion 清理。
 
 ### 8.3 事务
 
@@ -194,8 +194,8 @@
 
 ### 8.5 Nacos
 
-- 默认关闭（local profile 直接启动）。
-- nacos profile 开启注册：spring.cloud.nacos.discovery.enabled=true。
+- local 默认关闭注册，联调时用 `LOCAL_NACOS_DISCOVERY_ENABLED=true` 接入本机 Nacos。
+- dev 注册到内部 Nacos。启动时先加载 resources 中的教学配置，再读取 Nacos 同名 Data ID 进行覆盖。
 - 无网关；接口直连 8081。
 
 ## 9. 错误码
@@ -217,14 +217,14 @@
 
 ## 10. 测试
 
-- 单元：PasswordHasher、JwtTokenService、AccountDomainService。
+- 单元：PasswordAbility、TokenAbility、AccountDomainService。
 - 集成：注册买家（账号+买家落库）、登录成功/失败、token 拦截、分页。
 - 覆盖率：第一阶段目标行 70%/分支 50%，收口 80%/60%。
 - 一条命令：mvn test。
 
 ## 11. 发布与回滚
 
-- 本地/H2 直接启动；MySQL 用 bootstrap-mysql.yml。
+- local 使用 H2，dev 使用内部 MySQL。启用参数见 [环境配置与启动](../../tools/README.md)。
 - 初始化脚本：src/main/resources/schema.sql。
 - 回滚：只加不删；表结构变更向后兼容；代码回滚到上一 tag。
 - 观察：启动日志、/actuator/health、登录接口。
@@ -246,9 +246,9 @@
     ├── user-service-common       common/domain/dto|response、enums、exception、util
     ├── user-service-domain       aggregate(root/entity/valueobject/repository)、service、ability
     ├── user-service-application  controller、facade(cmd/query/domain/impl)、converter、config
-    ├── user-service-infrastructure PO/Mapper/RepositoryImpl、MapStruct POConverter
+    ├── user-service-infrastructure PO/Mapper/RepositoryImpl、MapStruct POConverter（静态 INSTANCE）
     ├── user-service-infrastructure-port security(BCrypt/JWT)、rpc/sms(外部短信代理)
-    └── user-service-server       启动类 + bootstrap.yml/bootstrap-local|mysql|nacos.yml + schema.sql
+    └── user-service-server       启动类 + bootstrap.yml、bootstrap-local.yml、bootstrap-dev.yml + schema.sql
 
 ## 14. 第一周作业边界
 

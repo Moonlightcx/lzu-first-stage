@@ -1,5 +1,7 @@
 package com.xingyun.training.user.application.config;
 
+import com.xingyun.training.user.common.domain.constants.UserApiConstants;
+
 import com.xingyun.training.user.application.config.TokenInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -27,10 +29,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addInterceptor(tokenInterceptor)
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
-                        "/api/accounts/login",
-                        "/api/accounts/sms-code",
-                        "/api/buyers/register",
-                        "/api/sellers/register"
+                        UserApiConstants.ACCOUNT_LOGIN,
+                        UserApiConstants.ACCOUNT_SMS_CODE,
+                        UserApiConstants.BUYER_REGISTER,
+                        UserApiConstants.SELLER_REGISTER
                 );
     }
 }

@@ -1,7 +1,9 @@
 package com.xingyun.training.user.domain.service;
 
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.common.exception.BizException;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+import com.xingyun.training.user.domain.ability.password.PasswordAbility;
 import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
@@ -22,7 +24,7 @@ public final class AccountDomainService {
      */
     public static String normalizeAccount(String account) {
         if (account == null || account.isBlank()) {
-            throw new BizException(UserServiceErrorCode.PARAM_ERROR, "账号不能为空");
+            throw new BizException(UserServiceErrorCode.ACCOUNT_EMPTY);
         }
         return account.trim();
     }
@@ -32,7 +34,7 @@ public final class AccountDomainService {
      */
     public static void assertEnabled(Account account) {
         AccountInfo info = account.getAccountInfo();
-        if (info == null || info.getStatus() == com.xingyun.training.user.common.enums.account.UserStatusEnum.DISABLED) {
+        if (info == null || info.getStatus() == UserStatusEnum.DISABLED) {
             throw new BizException(UserServiceErrorCode.ACCOUNT_DISABLED);
         }
     }
@@ -40,10 +42,10 @@ public final class AccountDomainService {
     /**
      * 校验明文密码；不匹配时抛 LOGIN_FAILED。
      */
-    public static void verifyPassword(Account account, String raw, PasswordHasher hasher) {
+    public static void verifyPassword(Account account, String raw, PasswordAbility passwordAbility) {
         AccountInfo info = account.getAccountInfo();
         Password password = info == null ? null : info.getPassword();
-        if (password == null || !password.matches(raw, hasher)) {
+        if (password == null || !password.matches(raw, passwordAbility)) {
             throw new BizException(UserServiceErrorCode.LOGIN_FAILED);
         }
     }
@@ -51,18 +53,18 @@ public final class AccountDomainService {
     /**
      * 修改密码：只保存 hash，不保存明文。
      */
-    public static void changePassword(Account account, String raw, PasswordHasher hasher) {
-        account.getAccountInfo().setPassword(Password.of(hasher.encode(raw)));
+    public static void changePassword(Account account, String raw, PasswordAbility passwordAbility) {
+        account.getAccountInfo().setPassword(Password.of(passwordAbility.encode(raw)));
     }
 
     /**
      * 登录统一校验：账号存在、启用、密码正确。
      */
-    public static void checkLogin(Account account, String rawPassword, PasswordHasher hasher) {
+    public static void checkLogin(Account account, String rawPassword, PasswordAbility passwordAbility) {
         if (account == null) {
             throw new BizException(UserServiceErrorCode.LOGIN_FAILED);
         }
         assertEnabled(account);
-        verifyPassword(account, rawPassword, hasher);
+        verifyPassword(account, rawPassword, passwordAbility);
     }
 }

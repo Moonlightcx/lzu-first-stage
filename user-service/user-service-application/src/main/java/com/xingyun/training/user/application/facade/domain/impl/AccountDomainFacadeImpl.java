@@ -8,7 +8,7 @@ import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.repository.AccountRepository;
 import com.xingyun.training.user.domain.service.AccountDomainService;
-import com.xingyun.training.user.domain.service.PasswordHasher;
+import com.xingyun.training.user.domain.ability.password.PasswordAbility;
 import org.springframework.stereotype.Service;
 
 /**
@@ -36,7 +36,7 @@ public class AccountDomainFacadeImpl implements AccountDomainFacade {
     @Override
     public Account getById(Long id) {
         return accountRepository.findById(id)
-                .orElseThrow(() -> new BizException(UserServiceErrorCode.NOT_FOUND, "账号不存在"));
+                .orElseThrow(() -> new BizException(UserServiceErrorCode.ACCOUNT_NOT_FOUND));
     }
 
     /** 创建。 */
@@ -54,15 +54,15 @@ public class AccountDomainFacadeImpl implements AccountDomainFacade {
 
     /** 修改密码。 */
     @Override
-    public void changePassword(Long id, String oldPassword, String newPassword, PasswordHasher hasher) {
+    public void changePassword(Long id, String oldPassword, String newPassword, PasswordAbility passwordAbility) {
         Account account = getById(id);
         // 原密码错误时返回明确的 PASSWORD_ERROR，而不是登录失败
         try {
-            AccountDomainService.verifyPassword(account, oldPassword, hasher);
+            AccountDomainService.verifyPassword(account, oldPassword, passwordAbility);
         } catch (BizException e) {
             throw new BizException(UserServiceErrorCode.PASSWORD_ERROR);
         }
-        AccountDomainService.changePassword(account, newPassword, hasher);
+        AccountDomainService.changePassword(account, newPassword, passwordAbility);
         accountRepository.updatePassword(account.getId(), account.getAccountInfo().getPassword().getHash());
     }
 

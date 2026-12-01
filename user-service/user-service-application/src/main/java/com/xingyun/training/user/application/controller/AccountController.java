@@ -1,5 +1,11 @@
 package com.xingyun.training.user.application.controller;
 
+import com.xingyun.training.user.common.util.ResponseUtil;
+
+import com.xingyun.training.user.common.domain.constants.UserApiConstants;
+
+import com.xingyun.training.user.common.domain.constants.PageConstants;
+
 import com.xingyun.training.user.application.converter.AccountRequestConverter;
 import com.xingyun.training.user.application.converter.AccountVOConverter;
 import com.xingyun.training.user.application.domain.request.account.AccountPageQueryRequestVO;
@@ -35,87 +41,81 @@ import java.util.List;
  * @date : 2026-11-29
  **/
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping(UserApiConstants.ACCOUNT_BASE)
 public class AccountController {
 
     private final AccountFacade accountFacade;
-    private final AccountRequestConverter requestConverter;
-    private final AccountVOConverter voConverter;
 
-    public AccountController(AccountFacade accountFacade,
-                             AccountRequestConverter requestConverter,
-                             AccountVOConverter voConverter) {
+    public AccountController(AccountFacade accountFacade) {
         this.accountFacade = accountFacade;
-        this.requestConverter = requestConverter;
-        this.voConverter = voConverter;
     }
 
     /** 创建账号。 */
-    @PostMapping("/create")
+    @PostMapping(UserApiConstants.PATH_CREATE)
     public ApiResponse<AccountResponseVO> create(@Valid @RequestBody CreateAccountRequestVO vo) {
-        ApiResponse<AccountResponse> response = accountFacade.create(requestConverter.toRequest(vo));
-        return ApiResponse.success(voConverter.toVO(response.getData()));
+        ApiResponse<AccountResponse> response = accountFacade.create(AccountRequestConverter.INSTANCE.toRequest(vo));
+        return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(response.getData()));
     }
 
     /** 密码登录。 */
-    @PostMapping("/login")
+    @PostMapping(UserApiConstants.PATH_LOGIN)
     public ApiResponse<LoginResponseVO> login(@Valid @RequestBody LoginRequestVO vo) {
-        ApiResponse<LoginResponse> response = accountFacade.login(requestConverter.toRequest(vo));
-        return ApiResponse.success(voConverter.toVO(response.getData()));
+        ApiResponse<LoginResponse> response = accountFacade.login(AccountRequestConverter.INSTANCE.toRequest(vo));
+        return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(response.getData()));
     }
 
     /** 登出。 */
-    @PostMapping("/logout")
+    @PostMapping(UserApiConstants.PATH_LOGOUT)
     public ApiResponse<Void> logout() {
         return accountFacade.logout();
     }
 
     /** 当前用户。 */
-    @GetMapping("/me")
+    @GetMapping(UserApiConstants.PATH_ME)
     public ApiResponse<AccountResponseVO> me() {
-        return ApiResponse.success(voConverter.toVO(accountFacade.me().getData()));
+        return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(accountFacade.me().getData()));
     }
 
     /** 按 id 查询详情。 */
-    @GetMapping("/{accountId}")
-    public ApiResponse<AccountResponseVO> detail(@PathVariable("accountId") Long accountId) {
-        return ApiResponse.success(voConverter.toVO(accountFacade.detail(accountId).getData()));
+    @GetMapping(UserApiConstants.PATH_ACCOUNT_DETAIL)
+    public ApiResponse<AccountResponseVO> detail(@PathVariable(UserApiConstants.VAR_ACCOUNT_ID) Long accountId) {
+        return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(accountFacade.detail(accountId).getData()));
     }
 
     /** 分页查询账号。 */
-    @GetMapping("/page")
+    @GetMapping(UserApiConstants.PATH_PAGE)
     public ApiResponse<PageResult<AccountResponseVO>> page(
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "size", defaultValue = "10") int size,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "status", required = false) Integer status) {
+            @RequestParam(name = PageConstants.PARAM_PAGE, defaultValue = PageConstants.DEFAULT_PAGE_TEXT) int page,
+            @RequestParam(name = PageConstants.PARAM_SIZE, defaultValue = PageConstants.DEFAULT_SIZE_TEXT) int size,
+            @RequestParam(name = PageConstants.PARAM_KEYWORD, required = false) String keyword,
+            @RequestParam(name = PageConstants.PARAM_STATUS, required = false) Integer status) {
         return toVOPage(accountFacade.page(page, size, keyword, status));
     }
 
     /** 启停。 */
-    @PutMapping("/{accountId}/status")
-    public ApiResponse<Void> updateStatus(@PathVariable("accountId") Long accountId,
+    @PutMapping(UserApiConstants.PATH_ACCOUNT_STATUS)
+    public ApiResponse<Void> updateStatus(@PathVariable(UserApiConstants.VAR_ACCOUNT_ID) Long accountId,
                                           @Valid @RequestBody UpdateStatusRequestVO vo) {
-        return accountFacade.updateStatus(accountId, requestConverter.toRequest(vo));
+        return accountFacade.updateStatus(accountId, AccountRequestConverter.INSTANCE.toRequest(vo));
     }
 
     /** 修改密码。 */
-    @PutMapping("/{accountId}/password")
-    public ApiResponse<Void> changePassword(@PathVariable("accountId") Long accountId,
+    @PutMapping(UserApiConstants.PATH_ACCOUNT_PASSWORD)
+    public ApiResponse<Void> changePassword(@PathVariable(UserApiConstants.VAR_ACCOUNT_ID) Long accountId,
                                             @Valid @RequestBody ChangePasswordRequestVO vo) {
-        return accountFacade.changePassword(accountId, requestConverter.toRequest(vo));
+        return accountFacade.changePassword(accountId, AccountRequestConverter.INSTANCE.toRequest(vo));
     }
 
     /** 发送短信验证码。 */
-    @PostMapping("/sms-code")
+    @PostMapping(UserApiConstants.PATH_ACCOUNT_SMS_CODE)
     public ApiResponse<SmsCodeResponseVO> sendSmsCode(@Valid @RequestBody SmsCodeRequestVO vo) {
-        return ApiResponse.success(voConverter.toVO(accountFacade.sendSmsCode(requestConverter.toRequest(vo)).getData()));
+        return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(accountFacade.sendSmsCode(AccountRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
     /** Response 分页转 VO 分页。 */
     private ApiResponse<PageResult<AccountResponseVO>> toVOPage(ApiResponse<PageResult<AccountResponse>> response) {
         PageResult<AccountResponse> data = response.getData();
-        List<AccountResponseVO> list = data.getList().stream().map(voConverter::toVO).toList();
-        return ApiResponse.success(PageResult.of(list, data.getTotal(), data.getPage(), data.getSize()));
+        List<AccountResponseVO> list = data.getList().stream().map(AccountVOConverter.INSTANCE::toVO).toList();
+        return ResponseUtil.success(PageResult.of(list, data.getTotal(), data.getPage(), data.getSize()));
     }
 }

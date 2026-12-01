@@ -8,13 +8,26 @@ package com.xingyun.training.user.common.util;
  **/
 public final class MaskUtil {
 
+    /** 手机号最小脱敏长度 */
+    private static final int MIN_PHONE_LENGTH = 7;
+    /** 保留前缀长度 */
+    private static final int PREFIX_LENGTH = 3;
+    /** 保留后缀长度 */
+    private static final int SUFFIX_LENGTH = 4;
+    /** 脱敏占位符 */
+    private static final String MASK = "****";
+
     private MaskUtil() {
     }
 
+    /**
+     * 手机号脱敏：保留前 3 位和后 4 位。
+     */
     public static String maskPhone(String phone) {
-        if (phone == null || phone.length() < 7) {
+        if (phone == null || phone.length() < MIN_PHONE_LENGTH) {
             return phone;
         }
-        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
+        return phone.substring(0, PREFIX_LENGTH) + MASK
+                + phone.substring(phone.length() - SUFFIX_LENGTH);
     }
 }

@@ -1,5 +1,11 @@
 package com.xingyun.training.user.application.controller;
 
+import com.xingyun.training.user.common.util.ResponseUtil;
+
+import com.xingyun.training.user.common.domain.constants.UserApiConstants;
+
+import com.xingyun.training.user.common.domain.constants.PageConstants;
+
 import com.xingyun.training.user.application.converter.BuyerRequestConverter;
 import com.xingyun.training.user.application.converter.BuyerVOConverter;
 import com.xingyun.training.user.application.domain.request.buyer.RegisterBuyerRequestVO;
@@ -29,66 +35,60 @@ import java.util.List;
  * @date : 2026-11-29
  **/
 @RestController
-@RequestMapping("/api/buyers")
+@RequestMapping(UserApiConstants.BUYER_BASE)
 public class BuyerController {
 
     private final BuyerFacade buyerFacade;
-    private final BuyerRequestConverter requestConverter;
-    private final BuyerVOConverter voConverter;
 
-    public BuyerController(BuyerFacade buyerFacade,
-                           BuyerRequestConverter requestConverter,
-                           BuyerVOConverter voConverter) {
+    public BuyerController(BuyerFacade buyerFacade) {
         this.buyerFacade = buyerFacade;
-        this.requestConverter = requestConverter;
-        this.voConverter = voConverter;
     }
 
     /** 注册。 */
-    @PostMapping("/register")
+    @PostMapping(UserApiConstants.PATH_REGISTER)
     public ApiResponse<BuyerResponseVO> register(@Valid @RequestBody RegisterBuyerRequestVO vo) {
-        return ApiResponse.success(voConverter.toVO(buyerFacade.register(requestConverter.toRequest(vo)).getData()));
+        return ResponseUtil.success(BuyerVOConverter.INSTANCE.toVO(buyerFacade.register(BuyerRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
     /** 当前用户。 */
-    @GetMapping("/me")
+    @GetMapping(UserApiConstants.PATH_ME)
     public ApiResponse<BuyerResponseVO> me() {
-        return ApiResponse.success(voConverter.toVO(buyerFacade.me().getData()));
+        return ResponseUtil.success(BuyerVOConverter.INSTANCE.toVO(buyerFacade.me().getData()));
     }
 
     /** 按 id 查询详情。 */
-    @GetMapping("/{buyerId}")
-    public ApiResponse<BuyerResponseVO> detail(@PathVariable("buyerId") Long buyerId) {
-        return ApiResponse.success(voConverter.toVO(buyerFacade.detail(buyerId).getData()));
+    @GetMapping(UserApiConstants.PATH_BUYER_DETAIL)
+    public ApiResponse<BuyerResponseVO> detail(@PathVariable(UserApiConstants.VAR_BUYER_ID) Long buyerId) {
+        return ResponseUtil.success(BuyerVOConverter.INSTANCE.toVO(buyerFacade.detail(buyerId).getData()));
     }
 
     /** 分页查询买家。 */
-    @GetMapping("/page")
+    @GetMapping(UserApiConstants.PATH_PAGE)
     public ApiResponse<PageResult<BuyerResponseVO>> page(
-            @RequestParam(name = "page", defaultValue = "1") int page,
-            @RequestParam(name = "size", defaultValue = "10") int size,
-            @RequestParam(name = "keyword", required = false) String keyword,
-            @RequestParam(name = "status", required = false) Integer status) {
+            @RequestParam(name = PageConstants.PARAM_PAGE, defaultValue = PageConstants.DEFAULT_PAGE_TEXT) int page,
+            @RequestParam(name = PageConstants.PARAM_SIZE, defaultValue = PageConstants.DEFAULT_SIZE_TEXT) int size,
+            @RequestParam(name = PageConstants.PARAM_KEYWORD, required = false) String keyword,
+            @RequestParam(name = PageConstants.PARAM_STATUS, required = false) Integer status) {
         return toVOPage(buyerFacade.page(page, size, keyword, status));
     }
 
     /** 修改资料。 */
-    @PutMapping("/{buyerId}")
-    public ApiResponse<BuyerResponseVO> update(@PathVariable("buyerId") Long buyerId,
+    @PutMapping(UserApiConstants.PATH_BUYER_DETAIL)
+    public ApiResponse<BuyerResponseVO> update(@PathVariable(UserApiConstants.VAR_BUYER_ID) Long buyerId,
                                                @Valid @RequestBody UpdateBuyerRequestVO vo) {
-        return ApiResponse.success(voConverter.toVO(buyerFacade.update(buyerId, requestConverter.toRequest(vo)).getData()));
+        return ResponseUtil.success(BuyerVOConverter.INSTANCE.toVO(buyerFacade.update(buyerId, BuyerRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
     /** 启停。 */
-    @PutMapping("/{buyerId}/status")
-    public ApiResponse<Void> updateStatus(@PathVariable("buyerId") Long buyerId,
+    @PutMapping(UserApiConstants.PATH_BUYER_STATUS)
+    public ApiResponse<Void> updateStatus(@PathVariable(UserApiConstants.VAR_BUYER_ID) Long buyerId,
                                           @Valid @RequestBody UpdateBuyerStatusRequestVO vo) {
-        return buyerFacade.updateStatus(buyerId, requestConverter.toRequest(vo));
+        return buyerFacade.updateStatus(buyerId, BuyerRequestConverter.INSTANCE.toRequest(vo));
     }
 
     private ApiResponse<PageResult<BuyerResponseVO>> toVOPage(ApiResponse<PageResult<BuyerResponse>> response) {
         PageResult<BuyerResponse> data = response.getData();
-        List<BuyerResponseVO> list = data.getList().stream().map(voConverter::toVO).toList();
-        return ApiResponse.success(PageResult.of(list, data.getTotal(), data.getPage(), data.getSize()));
+        List<BuyerResponseVO> list = data.getList().stream().map(BuyerVOConverter.INSTANCE::toVO).toList();
+        return ResponseUtil.success(PageResult.of(list, data.getTotal(), data.getPage(), data.getSize()));
     }
 }

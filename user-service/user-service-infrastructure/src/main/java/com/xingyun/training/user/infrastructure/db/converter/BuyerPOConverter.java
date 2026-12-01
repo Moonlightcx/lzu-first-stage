@@ -3,8 +3,10 @@ package com.xingyun.training.user.infrastructure.db.converter;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import com.xingyun.training.user.infrastructure.db.entity.BuyerPO;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 /**
  * <p> @description 买家 Domain <-> PO 转换器（MapStruct）。
@@ -12,8 +14,12 @@ import org.mapstruct.Mapping;
  * @author : 训练项目组
  * @date : 2026-11-29
  **/
-@Mapper(componentModel = "spring")
+@Mapper(builder = @Builder(disableBuilder = true))
 public interface BuyerPOConverter {
+
+    /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
+    BuyerPOConverter INSTANCE = Mappers.getMapper(BuyerPOConverter.class);
+
 
     /** 转换为 PO。 */
     @Mapping(target = "accountId", source = "accountInfo.accountId")

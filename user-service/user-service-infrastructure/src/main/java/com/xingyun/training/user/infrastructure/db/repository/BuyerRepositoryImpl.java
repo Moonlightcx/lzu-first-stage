@@ -1,5 +1,7 @@
 package com.xingyun.training.user.infrastructure.db.repository;
 
+import com.xingyun.training.user.domain.aggregate.BaseEntity;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
@@ -27,17 +29,15 @@ import java.util.function.Consumer;
 public class BuyerRepositoryImpl implements BuyerRepository {
 
     private final BuyerMapper buyerMapper;
-    private final BuyerPOConverter buyerPOConverter;
 
-    public BuyerRepositoryImpl(BuyerMapper buyerMapper, BuyerPOConverter buyerPOConverter) {
+    public BuyerRepositoryImpl(BuyerMapper buyerMapper) {
         this.buyerMapper = buyerMapper;
-        this.buyerPOConverter = buyerPOConverter;
     }
 
     /** 按 id 查询。 */
     @Override
     public Optional<Buyer> findById(Long id) {
-        return Optional.ofNullable(buyerMapper.selectById(id)).map(buyerPOConverter::toDomain);
+        return Optional.ofNullable(buyerMapper.selectById(id)).map(BuyerPOConverter.INSTANCE::toDomain);
     }
 
     /** 按账号 id 查询。 */
@@ -45,7 +45,7 @@ public class BuyerRepositoryImpl implements BuyerRepository {
     public Optional<Buyer> findByAccountId(Long accountId) {
         BuyerPO po = buyerMapper.selectOne(new LambdaQueryWrapper<BuyerPO>()
                 .eq(BuyerPO::getAccountId, accountId));
-        return Optional.ofNullable(po).map(buyerPOConverter::toDomain);
+        return Optional.ofNullable(po).map(BuyerPOConverter.INSTANCE::toDomain);
     }
 
     /** 分页查询。 */
@@ -60,19 +60,19 @@ public class BuyerRepositoryImpl implements BuyerRepository {
         }
         wrapper.orderByDesc(BuyerPO::getId);
         Page<BuyerPO> result = buyerMapper.selectPage(new Page<>(page, size), wrapper);
-        List<Buyer> list = result.getRecords().stream().map(buyerPOConverter::toDomain).toList();
+        List<Buyer> list = result.getRecords().stream().map(BuyerPOConverter.INSTANCE::toDomain).toList();
         return PageResult.of(list, result.getTotal(), page, size);
     }
 
     /** 保存。 */
     @Override
     public Buyer save(Buyer buyer) {
-        BuyerPO po = buyerPOConverter.toPO(buyer);
+        BuyerPO po = BuyerPOConverter.INSTANCE.toPO(buyer);
         long now = System.currentTimeMillis();
         if (po.getId() == null) {
             po.setCreatedAt(now);
             po.setUpdatedAt(now);
-            po.setVersion(0);
+            po.setVersion(BaseEntity.INITIAL_VERSION);
             buyerMapper.insert(po);
             buyer.setId(po.getId());
             buyer.getBuyerInfo().setBuyerId(po.getId());
@@ -92,7 +92,7 @@ public class BuyerRepositoryImpl implements BuyerRepository {
     @Override
     public void update(Long id, Consumer<Buyer> consumer) {
         Buyer before = findById(id).orElseThrow(() -> new BizException(UserServiceErrorCode.BUYER_NOT_FOUND));
-        Buyer after = buyerPOConverter.toDomain(buyerPOConverter.toPO(before));
+        Buyer after = BuyerPOConverter.INSTANCE.toDomain(BuyerPOConverter.INSTANCE.toPO(before));
         consumer.accept(after);
 
         // 只 set 发生变化的字段，避免把未修改字段一起覆盖

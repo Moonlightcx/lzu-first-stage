@@ -6,8 +6,10 @@ import com.xingyun.training.user.common.util.MaskUtil;
 import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import org.mapstruct.AfterMapping;
+import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 import org.mapstruct.MappingTarget;
 
 /**
@@ -17,8 +19,12 @@ import org.mapstruct.MappingTarget;
  * @author : 训练项目组
  * @date : 2026-11-29
  **/
-@Mapper(componentModel = "spring")
+@Mapper(builder = @Builder(disableBuilder = true))
 public interface AccountConverter {
+
+    /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
+    AccountConverter INSTANCE = Mappers.getMapper(AccountConverter.class);
+
 
     /** 转换为 Response。 */
     @Mapping(target = "accountId", source = "id")

@@ -3,7 +3,7 @@ package com.xingyun.training.user.application.facade.domain;
 import com.xingyun.training.user.common.domain.dto.PageResult;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
-import com.xingyun.training.user.domain.service.PasswordHasher;
+import com.xingyun.training.user.domain.ability.password.PasswordAbility;
 
 /**
  * <p> @description 领域门面，编排领域能力。
@@ -26,7 +26,7 @@ public interface AccountDomainFacade {
     void updateStatus(Long id, UserStatusEnum status);
     /** 修改密码。 */
 
-    void changePassword(Long id, String oldPassword, String newPassword, PasswordHasher hasher);
+    void changePassword(Long id, String oldPassword, String newPassword, PasswordAbility passwordAbility);
     /** 分页查询。 */
 
     PageResult<Account> page(int page, int size, String keyword, Integer status);

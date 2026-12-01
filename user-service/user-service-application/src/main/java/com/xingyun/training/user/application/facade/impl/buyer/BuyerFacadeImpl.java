@@ -1,5 +1,7 @@
 package com.xingyun.training.user.application.facade.impl.buyer;
 
+import com.xingyun.training.user.common.util.ResponseUtil;
+
 import com.xingyun.training.user.application.facade.cmd.BuyerCmdFacade;
 import com.xingyun.training.user.application.facade.query.BuyerQueryFacade;
 import com.xingyun.training.user.client.domain.request.account.UpdateStatusRequest;
@@ -31,37 +33,37 @@ public class BuyerFacadeImpl implements BuyerFacade {
     /** 注册。 */
     @Override
     public ApiResponse<BuyerResponse> register(RegisterBuyerRequest request) {
-        return ApiResponse.success(buyerCmdFacade.register(request));
+        return ResponseUtil.success(buyerCmdFacade.register(request));
     }
 
     /** 查询当前用户。 */
     @Override
     public ApiResponse<BuyerResponse> me() {
-        return ApiResponse.success(buyerQueryFacade.me());
+        return ResponseUtil.success(buyerQueryFacade.me());
     }
 
     /** 查询详情。 */
     @Override
     public ApiResponse<BuyerResponse> detail(Long buyerId) {
-        return ApiResponse.success(buyerQueryFacade.detail(buyerId));
+        return ResponseUtil.success(buyerQueryFacade.detail(buyerId));
     }
 
     /** 分页查询。 */
     @Override
     public ApiResponse<PageResult<BuyerResponse>> page(int page, int size, String keyword, Integer status) {
-        return ApiResponse.success(buyerQueryFacade.page(page, size, keyword, status));
+        return ResponseUtil.success(buyerQueryFacade.page(page, size, keyword, status));
     }
 
     /** 修改资料。 */
     @Override
     public ApiResponse<BuyerResponse> update(Long buyerId, UpdateBuyerRequest request) {
-        return ApiResponse.success(buyerCmdFacade.update(buyerId, request));
+        return ResponseUtil.success(buyerCmdFacade.update(buyerId, request));
     }
 
     /** 修改状态。 */
     @Override
     public ApiResponse<Void> updateStatus(Long buyerId, UpdateStatusRequest request) {
         buyerCmdFacade.updateStatus(buyerId, request.getStatus());
-        return ApiResponse.success();
+        return ResponseUtil.success();
     }
 }

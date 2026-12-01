@@ -1,7 +1,13 @@
 package com.xingyun.training.user.application.config;
 
-import com.xingyun.training.user.domain.aggregate.account.valueobject.LoginUser;
-import com.xingyun.training.user.domain.service.TokenService;
+import com.xingyun.training.user.common.util.ResponseUtil;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xingyun.training.user.common.domain.constants.AuthConstants;
+import com.xingyun.training.user.common.domain.response.ApiResponse;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
+import com.xingyun.training.user.application.ability.TokenAbilityProvider;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
@@ -20,33 +26,37 @@ import java.io.IOException;
 @Component
 public class TokenInterceptor implements HandlerInterceptor {
 
-    /** Token 端口，用于解析 JWT */
-    private final TokenService tokenService;
+    /** Token 能力提供者，用于解析 token */
+    private final TokenAbilityProvider tokenAbilityProvider;
+    /** JSON 序列化，用于统一未登录响应 */
+    private final ObjectMapper objectMapper;
 
-    public TokenInterceptor(TokenService tokenService) {
-        this.tokenService = tokenService;
+    public TokenInterceptor(TokenAbilityProvider tokenAbilityProvider, ObjectMapper objectMapper) {
+        this.tokenAbilityProvider = tokenAbilityProvider;
+        this.objectMapper = objectMapper;
     }
 
     /**
-     * 校验 Authorization: Bearer <token>，成功后将登录用户放入 UserContext。
+     * 校验 Authorization: Bearer <token>，成功后将登录用户放入 UserContextHolder。
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws IOException {
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+        if (AuthConstants.HTTP_METHOD_OPTIONS.equalsIgnoreCase(request.getMethod())) {
             return true;
         }
-        String authorization = request.getHeader("Authorization");
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            writeUnauthorized(response, "缺少 token");
+        String authorization = request.getHeader(AuthConstants.TOKEN_HEADER);
+        if (authorization == null || !authorization.startsWith(AuthConstants.BEARER_PREFIX)) {
+            writeUnauthorized(response);
             return false;
         }
         try {
-            LoginUser loginUser = tokenService.parse(authorization.substring(7));
-            UserContext.set(loginUser);
+            UserContext userContext = tokenAbilityProvider.getDefault().parse(
+                    authorization.substring(AuthConstants.BEARER_PREFIX_LENGTH));
+            UserContextHolder.set(userContext);
             return true;
         } catch (Exception e) {
-            writeUnauthorized(response, "token 无效或已过期");
+            writeUnauthorized(response);
             return false;
         }
     }
@@ -57,12 +67,16 @@ public class TokenInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
                                 Object handler, Exception ex) {
-        UserContext.clear();
+        UserContextHolder.clear();
     }
 
-    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+    /**
+     * 统一写出未登录响应，不拼接 JSON 字符串。
+     */
+    private void writeUnauthorized(HttpServletResponse response) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write("{\"code\":401,\"message\":\"" + message + "\",\"data\":null}");
+        response.setContentType(AuthConstants.CONTENT_TYPE_JSON_UTF8);
+        objectMapper.writeValue(response.getWriter(),
+                ResponseUtil.error(UserServiceErrorCode.UNAUTHORIZED));
     }
 }
