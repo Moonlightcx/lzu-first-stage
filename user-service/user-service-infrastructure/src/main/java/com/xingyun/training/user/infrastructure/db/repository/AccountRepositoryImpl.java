@@ -1,23 +1,28 @@
 package com.xingyun.training.user.infrastructure.db.repository;
 
-import com.xingyun.training.user.domain.aggregate.BaseEntity;
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xingyun.training.user.common.domain.dto.PageResult;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
-import com.xingyun.training.user.domain.aggregate.account.root.Account;
+import com.xingyun.training.user.common.exception.BizException;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
+import com.xingyun.training.user.domain.aggregate.BaseEntity;
+import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
 import com.xingyun.training.user.domain.aggregate.account.repository.AccountRepository;
+import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.infrastructure.db.converter.AccountPOConverter;
 import com.xingyun.training.user.infrastructure.db.entity.AccountPO;
 import com.xingyun.training.user.infrastructure.db.mapper.AccountMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
- * <p> @description 仓储实现。
+ * <p> @description 账号仓储实现。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -41,10 +46,25 @@ public class AccountRepositoryImpl implements AccountRepository {
         return Optional.ofNullable(po).map(AccountPOConverter.INSTANCE::toDomain);
     }
 
-    /** 按 id 查询。 */
+    /**
+     * 按账号 id 查询账号聚合。
+     */
     @Override
     public Optional<Account> findById(Long id) {
         return Optional.ofNullable(accountMapper.selectById(id)).map(AccountPOConverter.INSTANCE::toDomain);
+    }
+
+    /**
+     * 按账号 id 集合批量查询账号聚合列表。
+     */
+    @Override
+    public List<Account> findByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return accountMapper.selectBatchIds(ids).stream()
+                .map(AccountPOConverter.INSTANCE::toDomain)
+                .toList();
     }
 
     /**
@@ -66,27 +86,75 @@ public class AccountRepositoryImpl implements AccountRepository {
     }
 
     /**
-     * 新增/更新账号；新增时补创建时间、更新时间和版本号。
+     * 新增保存账号；仅用于新建持久化，更新请走 {@link #update(Long, Consumer)} /
+     * {@link #updateStatus(Long, UserStatusEnum)} / {@link #updatePassword(Long, String)}，禁止整对象覆盖。
      */
     @Override
     public Account save(Account account) {
         AccountPO po = AccountPOConverter.INSTANCE.toPO(account);
-        long now = System.currentTimeMillis();
-        if (po.getId() == null) {
-            po.setCreatedAt(now);
-            po.setUpdatedAt(now);
-            po.setVersion(BaseEntity.INITIAL_VERSION);
-            accountMapper.insert(po);
-            account.setId(po.getId());
-            account.getAccountInfo().setAccountId(po.getId());
-        } else {
-            po.setUpdatedAt(now);
-            accountMapper.updateById(po);
+        if (po == null || po.getId() != null) {
+            throw new BizException(UserServiceErrorCode.PARAM_ERROR);
         }
+        long now = System.currentTimeMillis();
+        po.setCreatedAt(now);
+        po.setUpdatedAt(now);
+        po.setVersion(BaseEntity.INITIAL_VERSION);
+        accountMapper.insert(po);
+        account.setId(po.getId());
+        account.getAccountInfo().setAccountId(po.getId());
         account.setCreatedAt(po.getCreatedAt());
         account.setUpdatedAt(po.getUpdatedAt());
         account.setVersion(po.getVersion());
         return account;
+    }
+
+    /**
+     * 用 consumer 显式指定要更新的字段；先加载领域对象深拷贝，再按字段 diff 局部写回。
+     */
+    @Override
+    public void update(Long id, Consumer<Account> consumer) {
+        Account before = findById(id).orElseThrow(() -> new BizException(UserServiceErrorCode.ACCOUNT_NOT_FOUND));
+        Account after = AccountPOConverter.INSTANCE.toDomain(AccountPOConverter.INSTANCE.toPO(before));
+        consumer.accept(after);
+
+        AccountInfo beforeInfo = before.getAccountInfo();
+        AccountInfo afterInfo = after.getAccountInfo();
+        AccountPO po = new AccountPO();
+        po.setId(id);
+        boolean changed = false;
+        if (!Objects.equals(beforeInfo.getAccount(), afterInfo.getAccount())) {
+            po.setAccount(afterInfo.getAccount());
+            changed = true;
+        }
+        String beforeHash = beforeInfo.getPassword() == null ? null : beforeInfo.getPassword().getHash();
+        String afterHash = afterInfo.getPassword() == null ? null : afterInfo.getPassword().getHash();
+        if (!Objects.equals(beforeHash, afterHash)) {
+            po.setPasswordHash(afterHash);
+            changed = true;
+        }
+        if (!Objects.equals(beforeInfo.getName(), afterInfo.getName())) {
+            po.setName(afterInfo.getName());
+            changed = true;
+        }
+        String beforePhone = beforeInfo.getPhone() == null ? null : beforeInfo.getPhone().getValue();
+        String afterPhone = afterInfo.getPhone() == null ? null : afterInfo.getPhone().getValue();
+        if (!Objects.equals(beforePhone, afterPhone)) {
+            po.setPhone(afterPhone);
+            changed = true;
+        }
+        if (!Objects.equals(beforeInfo.getStatus(), afterInfo.getStatus())) {
+            po.setStatus(afterInfo.getStatus() == null ? null : afterInfo.getStatus().getCode());
+            changed = true;
+        }
+        if (!Objects.equals(beforeInfo.getRole(), afterInfo.getRole())) {
+            po.setRole(afterInfo.getRole() == null ? null : afterInfo.getRole().name());
+            changed = true;
+        }
+        if (!changed) {
+            return;
+        }
+        po.setUpdatedAt(System.currentTimeMillis());
+        accountMapper.updateById(po);
     }
 
     /**
@@ -113,7 +181,9 @@ public class AccountRepositoryImpl implements AccountRepository {
         accountMapper.updateById(po);
     }
 
-    /** existsByAccount。 */
+    /**
+     * 判断指定登录账号是否已存在。
+     */
     @Override
     public boolean existsByAccount(String account) {
         return accountMapper.selectCount(new LambdaQueryWrapper<AccountPO>()

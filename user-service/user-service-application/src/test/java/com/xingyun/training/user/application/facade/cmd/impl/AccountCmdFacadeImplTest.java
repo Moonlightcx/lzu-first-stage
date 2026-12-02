@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * <p> @description 单元测试：AccountCmdFacadeImplTest，按 Arrange/Act/Assert 组织。
+ * <p> @description 单元测试：AccountCmdFacadeImplTest，按 AAA（Arrange / Act / Assert）组织。
  *
  * @author : 训练项目组
  * @date : 2026-11-28

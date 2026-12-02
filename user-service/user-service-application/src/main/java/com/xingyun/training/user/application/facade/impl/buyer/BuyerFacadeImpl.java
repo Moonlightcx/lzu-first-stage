@@ -36,12 +36,6 @@ public class BuyerFacadeImpl implements BuyerFacade {
         return ResponseUtil.success(buyerCmdFacade.register(request));
     }
 
-    /** 查询当前用户。 */
-    @Override
-    public ApiResponse<BuyerResponse> me() {
-        return ResponseUtil.success(buyerQueryFacade.me());
-    }
-
     /** 查询详情。 */
     @Override
     public ApiResponse<BuyerResponse> detail(Long buyerId) {

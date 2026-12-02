@@ -8,7 +8,6 @@ import com.xingyun.training.user.common.domain.constants.PageConstants;
 
 import com.xingyun.training.user.application.converter.AccountRequestConverter;
 import com.xingyun.training.user.application.converter.AccountVOConverter;
-import com.xingyun.training.user.application.domain.request.account.AccountPageQueryRequestVO;
 import com.xingyun.training.user.application.domain.request.account.ChangePasswordRequestVO;
 import com.xingyun.training.user.application.domain.request.account.CreateAccountRequestVO;
 import com.xingyun.training.user.application.domain.request.account.LoginRequestVO;
@@ -62,18 +61,6 @@ public class AccountController {
     public ApiResponse<LoginResponseVO> login(@Valid @RequestBody LoginRequestVO vo) {
         ApiResponse<LoginResponse> response = accountFacade.login(AccountRequestConverter.INSTANCE.toRequest(vo));
         return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(response.getData()));
-    }
-
-    /** 登出。 */
-    @PostMapping(UserApiConstants.PATH_LOGOUT)
-    public ApiResponse<Void> logout() {
-        return accountFacade.logout();
-    }
-
-    /** 当前用户。 */
-    @GetMapping(UserApiConstants.PATH_ME)
-    public ApiResponse<AccountResponseVO> me() {
-        return ResponseUtil.success(AccountVOConverter.INSTANCE.toVO(accountFacade.me().getData()));
     }
 
     /** 按 id 查询详情。 */

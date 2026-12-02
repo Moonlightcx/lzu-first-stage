@@ -25,8 +25,7 @@ public interface AccountConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     AccountConverter INSTANCE = Mappers.getMapper(AccountConverter.class);
 
-
-    /** 转换为 Response。 */
+    /** 将账号聚合转换为对外响应对象（手机号脱敏）。 */
     @Mapping(target = "accountId", source = "id")
     @Mapping(target = "account", source = "accountInfo.account")
     @Mapping(target = "name", source = "accountInfo.name")
@@ -35,7 +34,7 @@ public interface AccountConverter {
     @Mapping(target = "role", ignore = true)
     AccountResponse toResponse(Account account);
 
-    /** 转换为 DTO。 */
+    /** 将账号聚合转换为内部传输对象（手机号脱敏）。 */
     @Mapping(target = "accountId", source = "id")
     @Mapping(target = "account", source = "accountInfo.account")
     @Mapping(target = "name", source = "accountInfo.name")

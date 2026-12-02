@@ -11,12 +11,13 @@ import com.xingyun.training.user.client.domain.response.seller.SellerResponse;
  * @date : 2026-11-28
  **/
 public interface SellerCmdFacade {
-    /** 注册。 */
+
+    /** 注册卖家账号与卖家档案。 */
     SellerResponse register(RegisterSellerRequest request);
-    /** 修改资料。 */
 
+    /** 修改卖家资料。 */
     SellerResponse update(Long sellerId, UpdateSellerRequest request);
-    /** 修改状态。 */
 
+    /** 修改卖家启用状态。 */
     void updateStatus(Long sellerId, Integer status);
 }

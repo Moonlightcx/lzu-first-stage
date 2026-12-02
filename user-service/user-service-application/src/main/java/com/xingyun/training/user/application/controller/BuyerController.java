@@ -50,12 +50,6 @@ public class BuyerController {
         return ResponseUtil.success(BuyerVOConverter.INSTANCE.toVO(buyerFacade.register(BuyerRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
-    /** 当前用户。 */
-    @GetMapping(UserApiConstants.PATH_ME)
-    public ApiResponse<BuyerResponseVO> me() {
-        return ResponseUtil.success(BuyerVOConverter.INSTANCE.toVO(buyerFacade.me().getData()));
-    }
-
     /** 按 id 查询详情。 */
     @GetMapping(UserApiConstants.PATH_BUYER_DETAIL)
     public ApiResponse<BuyerResponseVO> detail(@PathVariable(UserApiConstants.VAR_BUYER_ID) Long buyerId) {

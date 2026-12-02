@@ -18,11 +18,11 @@
 
 ## 2. 需求与范围
 
-- 账号：创建、登录、当前用户、详情、分页、启停、改密。
-- 买家：注册、当前、详情、分页、修改、启停。
-- 卖家：注册、当前、详情、分页、修改、启停。
-- 鉴权：登录/注册放行，其余接口校验 token。
-- 不做：地址、会员、RBAC、短信、第三方登录。
+- 账号：创建、登录、详情、分页、启停、改密（另保留短信验证码示例接口用于演示外部能力防腐隔离）。
+- 买家：注册、详情、分页、修改、启停。
+- 卖家：注册、详情、分页、修改、启停。
+- 鉴权：登录、注册、短信验证码示例放行，其余接口校验 token。
+- 不做：地址、会员、RBAC、真实短信渠道、第三方登录。
 
 ## 3. 用例
 
@@ -126,11 +126,11 @@
         → BuyerRepository.save（accountId）
       ← BuyerResponse
 
-### 6.3 当前用户
+### 6.3 账号/买家详情
 
     Client（Bearer token）→ TokenInterceptor
       → TokenAbility.parse → UserContextHolder
-      → AccountQueryFacade.me → AccountRepository.findById
+      → AccountQueryFacade.detail(accountId) → AccountRepository.findById
 
 ## 7. 接口设计
 
@@ -140,29 +140,26 @@
 |---|---|---|---|
 | POST | /api/accounts/create | 创建账号 | 是 |
 | POST | /api/accounts/login | 密码登录 | 否 |
-| GET | /api/accounts/me | 当前账号 | 是 |
-| GET | /api/accounts/{id} | 账号详情 | 是 |
+| POST | /api/accounts/sms-code | 发送短信验证码（infrastructure-port 外部调用降级示例） | 否 |
+| GET | /api/accounts/{accountId} | 账号详情 | 是 |
 | GET | /api/accounts/page | 账号分页 | 是 |
-| PUT | /api/accounts/{id}/status | 启停 | 是 |
-| PUT | /api/accounts/{id}/password | 改密 | 是 |
-| POST | /api/accounts/logout | 登出（无状态，返回成功） | 是 |
+| PUT | /api/accounts/{accountId}/status | 启停 | 是 |
+| PUT | /api/accounts/{accountId}/password | 改密 | 是 |
 
 ### 买家 / 卖家
 
 | 方法 | 路径 | 说明 | 鉴权 |
 |---|---|---|---|
 | POST | /api/buyers/register | 注册买家 | 否 |
-| GET | /api/buyers/me | 当前买家 | 是 |
-| GET | /api/buyers/{id} | 买家详情 | 是 |
-| GET | /api/buyers | 买家分页 | 是 |
-| PUT | /api/buyers/{id} | 修改买家 | 是 |
-| PUT | /api/buyers/{id}/status | 启停买家 | 是 |
+| GET | /api/buyers/{buyerId} | 买家详情 | 是 |
+| GET | /api/buyers/page | 买家分页 | 是 |
+| PUT | /api/buyers/{buyerId} | 修改买家 | 是 |
+| PUT | /api/buyers/{buyerId}/status | 启停买家 | 是 |
 | POST | /api/sellers/register | 注册卖家 | 否 |
-| GET | /api/sellers/me | 当前卖家 | 是 |
-| GET | /api/sellers/{id} | 卖家详情 | 是 |
-| GET | /api/sellers | 卖家分页 | 是 |
-| PUT | /api/sellers/{id} | 修改卖家 | 是 |
-| PUT | /api/sellers/{id}/status | 启停卖家 | 是 |
+| GET | /api/sellers/{sellerId} | 卖家详情 | 是 |
+| GET | /api/sellers/page | 卖家分页 | 是 |
+| PUT | /api/sellers/{sellerId} | 修改卖家 | 是 |
+| PUT | /api/sellers/{sellerId}/status | 启停卖家 | 是 |
 
 ## 8. 关键方案
 
@@ -177,7 +174,7 @@
 - JWT HS256；claims：accountId、userId、role、name、exp。
 - 本地密钥在 bootstrap-local.yml 中配置。dev 从 Nacos 或部署环境传入，至少 32 字节。
 - TokenAbility 接口在 domain/ability/token；JwtTokenAbilityImpl 实现在 infrastructure-port/ability/token。
-- TokenInterceptor 校验 Authorization: Bearer；白名单：登录、注册、健康检查、Swagger、H2 console。
+- TokenInterceptor 拦截 `/api/**` 并校验 Authorization: Bearer；白名单：登录（`/api/accounts/login`）、短信验证码（`/api/accounts/sms-code`）、买家注册（`/api/buyers/register`）、卖家注册（`/api/sellers/register`）；健康检查、Swagger、H2 console 不在 `/api/**` 下默认放行。
 - UserContext 是 account 值对象；UserContextHolder 使用 ThreadLocal，afterCompletion 清理。
 
 ### 8.3 事务
@@ -243,19 +240,19 @@
 
     user-service
     ├── user-service-client       client/facade + client/domain/request|response
-    ├── user-service-common       common/domain/dto|response、enums、exception、util
+    ├── user-service-common       common/domain/dto|response|constants、enums、exception、util
     ├── user-service-domain       aggregate(root/entity/valueobject/repository)、service、ability
-    ├── user-service-application  controller、facade(cmd/query/domain/impl)、converter、config
+    ├── user-service-application  controller、facade(cmd/query/domain/impl)、converter、ability、config
     ├── user-service-infrastructure PO/Mapper/RepositoryImpl、MapStruct POConverter（静态 INSTANCE）
-    ├── user-service-infrastructure-port security(BCrypt/JWT)、rpc/sms(外部短信代理)
+    ├── user-service-infrastructure-port ability/password(BCrypt)、ability/token(JWT)、rpc/sms(外部短信代理)
     └── user-service-server       启动类 + bootstrap.yml、bootstrap-local.yml、bootstrap-dev.yml + schema.sql
 
 ## 14. 第一周作业边界
 
-- 已给：账号 + 买家的全部接口定义；登录、注册买家、当前用户/详情的实现示例；JWT、BCrypt、token 拦截器。
+- 已给：账号 + 买家的全部接口定义；登录、短信验证码（`infrastructure-port` 外部调用降级示例）、注册买家、修改/启停买家（`Consumer` 局部更新）、账号与买家详情查询（`GET /api/accounts/{accountId}`、`GET /api/buyers/{buyerId}`）的实现示例；`SellerDomainService`、`SellerController`、`SellerFacadeImpl`；JWT、BCrypt、token 拦截器。
 - 待补：
-  - 账号：改密、登出、分页、启停的完整实现（部分已给骨架）。
-  - 买家：修改、启停、分页的完整实现（部分已给骨架）。
-  - 卖家：Seller 聚合、Repository、Cmd/Query/DomainFacade、FacadeImpl 全部实现。
-  - 对应单测。
-- 验收：Swagger/curl 可完成登录 → 当前用户 → 注册买家 → 查买家 → 注册卖家 → 查卖家。
+  - 账号：改密、分页、启停的完整实现（部分已给骨架）。
+  - 买家：分页的完整实现。
+  - 卖家：`SellerRepositoryImpl`、`SellerDomainFacadeImpl`、`SellerCmdFacadeImpl`、`SellerQueryFacadeImpl` 完整实现。
+  - 对应分层单测与集成测试。
+- 验收：Swagger/curl 可完成登录 → 查账号详情 → 注册买家 → 查买家详情 → 注册卖家 → 查卖家详情。

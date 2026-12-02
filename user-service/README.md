@@ -44,10 +44,8 @@ Converter 使用 `INSTANCE = Mappers.getMapper(...)` 静态引入，不做 Sprin
 |---|---|---|---|
 | POST | /api/accounts/create | 创建账号 | 是 |
 | POST | /api/accounts/login | 登录 | 否 |
-| POST | /api/accounts/logout | 登出 | 是 |
-| POST | /api/accounts/sms-code | 发送短信验证码（mock） | 否 |
-| GET | /api/accounts/me | 当前账号 | 是 |
-| GET | /api/accounts/{accountId} | 账号详情 | 是 |
+| POST | /api/accounts/sms-code | 发送短信验证码（infrastructure-port 外部调用降级示例） | 否 |
+| GET | /api/accounts/{accountId} | 账号详情（已示例） | 是 |
 | GET | /api/accounts/page | 账号分页 | 是 |
 | PUT | /api/accounts/{accountId}/status | 启停 | 是 |
 | PUT | /api/accounts/{accountId}/password | 改密 | 是 |
@@ -57,13 +55,11 @@ Converter 使用 `INSTANCE = Mappers.getMapper(...)` 静态引入，不做 Sprin
 | 方法 | 路径 | 说明 | 鉴权 |
 |---|---|---|---|
 | POST | /api/buyers/register | 注册买家 | 否 |
-| GET | /api/buyers/me | 当前买家 | 是 |
-| GET | /api/buyers/{buyerId} | 买家详情 | 是 |
+| GET | /api/buyers/{buyerId} | 买家详情（已示例） | 是 |
 | GET | /api/buyers/page | 买家分页 | 是 |
 | PUT | /api/buyers/{buyerId} | 修改买家 | 是 |
 | PUT | /api/buyers/{buyerId}/status | 启停买家 | 是 |
 | POST | /api/sellers/register | 注册卖家 | 否 |
-| GET | /api/sellers/me | 当前卖家 | 是 |
 | GET | /api/sellers/{sellerId} | 卖家详情 | 是 |
 | GET | /api/sellers/page | 卖家分页 | 是 |
 | PUT | /api/sellers/{sellerId} | 修改卖家 | 是 |
@@ -75,8 +71,9 @@ Converter 使用 `INSTANCE = Mappers.getMapper(...)` 静态引入，不做 Sprin
 
 - client 下 AccountFacade、BuyerFacade、SellerFacade 全部接口定义。
 - 账号/买家的 Request/Response。
-- 登录（AccountCmdFacadeImpl.login）、注册买家（BuyerCmdFacadeImpl.register）、当前用户（AccountQueryFacadeImpl.me、BuyerQueryFacadeImpl.me）的关键实现。
-- TokenAbility（JWT 实现）、PasswordAbility（BCrypt 实现）、TokenInterceptor。
+- 登录（`AccountCmdFacadeImpl.login`）、注册买家（`BuyerCmdFacadeImpl.register`）、修改/启停买家（`BuyerCmdFacadeImpl.update/updateStatus`，示范 `Consumer` 局部字段更新）、账号与买家详情查询（`AccountQueryFacadeImpl.detail`、`BuyerQueryFacadeImpl.detail`）的关键实现。
+- `SellerDomainService`（`create`、`assertEnabled`、`updateProfile`）领域规则示例、`SellerController` 与 `SellerFacadeImpl` 入口透传。
+- TokenAbility（JWT 实现）、PasswordAbility（BCrypt 实现）、SmsProxy（`infrastructure-port` 外部 HTTP 调用降级示例）、TokenInterceptor。
 - Account/Buyer 的 PO、Mapper、RepositoryImpl、Converter。
 - H2 启动 + schema.sql + Swagger。
 
@@ -84,20 +81,18 @@ Converter 使用 `INSTANCE = Mappers.getMapper(...)` 静态引入，不做 Sprin
 
 | 文件 | 要补什么 |
 |---|---|
-| AccountCmdFacadeImpl | changePassword、updateStatus |
-| AccountQueryFacadeImpl | detail、page |
-| BuyerCmdFacadeImpl | update、updateStatus |
-| BuyerQueryFacadeImpl | detail、page |
-| SellerDomainService | create |
-| SellerDomainFacadeImpl | create/getById/getByAccountId/update/updateStatus/page |
-| SellerRepositoryImpl | findById/findByAccountId/page/save/update/updateStatus |
-| SellerCmdFacadeImpl | register/update/updateStatus |
-| SellerQueryFacadeImpl | me/detail/page |
-| 单测 | 注册买家、登录、卖家注册、token 拦截 |
+| `AccountCmdFacadeImpl` | `changePassword`、`updateStatus` |
+| `AccountQueryFacadeImpl` | `page` |
+| `BuyerQueryFacadeImpl` | `page` |
+| `SellerDomainFacadeImpl` | `create`/`getById`/`getByAccountId`/`update`/`updateStatus`/`page`（含 `AccountInfo` 回填） |
+| `SellerRepositoryImpl` | `findById`/`findByAccountId`/`page`/`save`/`update`/`updateStatus` |
+| `SellerCmdFacadeImpl` | `register`/`update`/`updateStatus` |
+| `SellerQueryFacadeImpl` | `detail`/`page` |
+| 单测 | 补齐待实现接口及卖家全链路单测、集成测试 |
 
 ### 作业验收
 
-- 登录 → /me → 注册买家 → 查买家 → 注册卖家 → 查卖家，全链路 curl 通。
+- 登录 → 查账号详情 → 注册买家 → 查买家详情 → 注册卖家 → 查卖家详情，全链路 curl 通。
 - 卖家注册要同时创建 account（role=SELLER）和 seller，同一事务。
 - 重复账号/手机号返回 409；无 token 返回 401；禁用账号 403。
 - `mvn test` 通过。
@@ -110,26 +105,23 @@ export PATH=$JAVA_HOME/bin:$PATH
 mvn -f user-service/pom.xml clean test
 ```
 
-已给分层单测示例（mvn clean test，共 15 条）：
+已给分层样板单测示例（按模块与包路径放置，可直接对照仿写）：
 
 | 模块 | 测试 | 覆盖 |
 |---|---|---|
+| common | UserStatusEnumTest | 状态枚举正常解析与非法值抛 `BizException` |
 | domain | AccountDomainServiceTest | 登录成功/密码错误/禁用/账号去空格 |
 | domain | BuyerDomainServiceTest | 买家创建默认值 |
-| application | AccountConverterTest | 账号响应/手机号脱敏 |
-| application | BuyerConverterTest | 买家响应/手机号脱敏 |
-| application | AccountCmdFacadeImplTest | 登录成功/密码错误/账号不存在（Mockito） |
+| application | AccountConverterTest | 账号 DTO/Response 映射、null 分支与手机号脱敏 |
+| application | BuyerConverterTest | 买家 DTO/Response 映射、null 分支与手机号脱敏 |
+| application | AccountCmdFacadeImplTest | 登录成功/密码错误/账号不存在（Mockito + `verify`） |
+| infrastructure | AccountPOConverterTest | `Account` ↔ `AccountPO` 双向转换与 null 分支 |
+| infrastructure | BuyerRepositoryImplTest | `Consumer` 局部更新只写变化字段、无变更不触发更新（Mockito） |
 | infrastructure-port | JwtTokenAbilityImplTest | 签发/解析 |
 | infrastructure-port | BCryptPasswordAbilityImplTest | 加密/校验 |
-| server | UserServiceApplicationTests | Spring 上下文 |
-| server | BuyerRegisterIntegrationTest | 注册 → 登录 → /me 全链路 |
+| server | UserServiceApplicationTests | 核心 Facade/Ability Bean 装配与 Token 签发解析闭环 |
+| server | BuyerRegisterIntegrationTest | 注册 → 登录 → 详情查询全链路（H2 真实落库） |
 | server | SmsCodeIntegrationTest | 短信验证码外部调用/降级 |
-
-运行：
-
-~~~bash
-mvn clean test
-~~~
 
 ## 6. curl 示例
 
@@ -144,8 +136,8 @@ curl -X POST http://localhost:8081/api/accounts/login \
   -H 'Content-Type: application/json' \
   -d '{"account":"buyer01","password":"123456"}'
 
-# 当前买家（替换 token）
-curl http://localhost:8081/api/buyers/me \
+# 查询买家详情（替换 buyerId 与 token）
+curl http://localhost:8081/api/buyers/1 \
   -H 'Authorization: Bearer <token>'
 ```
 

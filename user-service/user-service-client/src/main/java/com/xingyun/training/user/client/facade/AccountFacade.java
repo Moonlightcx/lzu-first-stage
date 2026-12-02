@@ -4,7 +4,6 @@ import com.xingyun.training.user.common.domain.constants.UserApiConstants;
 
 import com.xingyun.training.user.common.domain.constants.PageConstants;
 
-import com.xingyun.training.user.client.domain.request.account.AccountPageQueryRequest;
 import com.xingyun.training.user.client.domain.request.account.ChangePasswordRequest;
 import com.xingyun.training.user.client.domain.request.account.CreateAccountRequest;
 import com.xingyun.training.user.client.domain.request.account.LoginRequest;
@@ -39,14 +38,6 @@ public interface AccountFacade {
     /** 登录。 */
     @PostMapping(UserApiConstants.ACCOUNT_LOGIN)
     ApiResponse<LoginResponse> login(@RequestBody LoginRequest request);
-
-    /** 登出。 */
-    @PostMapping(UserApiConstants.ACCOUNT_LOGOUT)
-    ApiResponse<Void> logout();
-
-    /** 查询当前用户。 */
-    @GetMapping(UserApiConstants.ACCOUNT_ME)
-    ApiResponse<AccountResponse> me();
 
     /** 查询详情。 */
     @GetMapping(UserApiConstants.ACCOUNT_DETAIL)

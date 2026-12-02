@@ -16,11 +16,12 @@ import com.xingyun.training.user.infrastructure.db.mapper.BuyerMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * <p> @description 仓储实现。
+ * <p> @description 买家仓储实现。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -34,13 +35,17 @@ public class BuyerRepositoryImpl implements BuyerRepository {
         this.buyerMapper = buyerMapper;
     }
 
-    /** 按 id 查询。 */
+    /**
+     * 按买家 id 查询买家聚合。
+     */
     @Override
     public Optional<Buyer> findById(Long id) {
         return Optional.ofNullable(buyerMapper.selectById(id)).map(BuyerPOConverter.INSTANCE::toDomain);
     }
 
-    /** 按账号 id 查询。 */
+    /**
+     * 按关联账号 id 查询买家聚合。
+     */
     @Override
     public Optional<Buyer> findByAccountId(Long accountId) {
         BuyerPO po = buyerMapper.selectOne(new LambdaQueryWrapper<BuyerPO>()
@@ -48,7 +53,9 @@ public class BuyerRepositoryImpl implements BuyerRepository {
         return Optional.ofNullable(po).map(BuyerPOConverter.INSTANCE::toDomain);
     }
 
-    /** 分页查询。 */
+    /**
+     * 按关键字和状态分页查询买家聚合。
+     */
     @Override
     public PageResult<Buyer> page(int page, int size, String keyword, Integer status) {
         LambdaQueryWrapper<BuyerPO> wrapper = new LambdaQueryWrapper<>();
@@ -64,22 +71,23 @@ public class BuyerRepositoryImpl implements BuyerRepository {
         return PageResult.of(list, result.getTotal(), page, size);
     }
 
-    /** 保存。 */
+    /**
+     * 新增保存买家；仅用于新建持久化，更新请走 {@link #update(Long, Consumer)} /
+     * {@link #updateStatus(Long, UserStatusEnum)}，禁止整对象覆盖。
+     */
     @Override
     public Buyer save(Buyer buyer) {
         BuyerPO po = BuyerPOConverter.INSTANCE.toPO(buyer);
-        long now = System.currentTimeMillis();
-        if (po.getId() == null) {
-            po.setCreatedAt(now);
-            po.setUpdatedAt(now);
-            po.setVersion(BaseEntity.INITIAL_VERSION);
-            buyerMapper.insert(po);
-            buyer.setId(po.getId());
-            buyer.getBuyerInfo().setBuyerId(po.getId());
-        } else {
-            po.setUpdatedAt(now);
-            buyerMapper.updateById(po);
+        if (po == null || po.getId() != null) {
+            throw new BizException(UserServiceErrorCode.PARAM_ERROR);
         }
+        long now = System.currentTimeMillis();
+        po.setCreatedAt(now);
+        po.setUpdatedAt(now);
+        po.setVersion(BaseEntity.INITIAL_VERSION);
+        buyerMapper.insert(po);
+        buyer.setId(po.getId());
+        buyer.getBuyerInfo().setBuyerId(po.getId());
         buyer.setCreatedAt(po.getCreatedAt());
         buyer.setUpdatedAt(po.getUpdatedAt());
         buyer.setVersion(po.getVersion());
@@ -87,7 +95,7 @@ public class BuyerRepositoryImpl implements BuyerRepository {
     }
 
     /**
-     * 用 consumer 显式指定要更新的字段；这里先加载领域对象，修改后回写。
+     * 用 consumer 显式指定要更新的字段；先加载领域对象深拷贝，修改后按字段 diff 局部回写。
      */
     @Override
     public void update(Long id, Consumer<Buyer> consumer) {
@@ -98,25 +106,35 @@ public class BuyerRepositoryImpl implements BuyerRepository {
         // 只 set 发生变化的字段，避免把未修改字段一起覆盖
         BuyerPO po = new BuyerPO();
         po.setId(id);
-        if (!java.util.Objects.equals(before.getBuyerInfo().getName(), after.getBuyerInfo().getName())) {
+        boolean changed = false;
+        if (!Objects.equals(before.getBuyerInfo().getName(), after.getBuyerInfo().getName())) {
             po.setName(after.getBuyerInfo().getName());
+            changed = true;
         }
-        if (!java.util.Objects.equals(before.getBuyerInfo().getPhone(), after.getBuyerInfo().getPhone())) {
+        if (!Objects.equals(before.getBuyerInfo().getPhone(), after.getBuyerInfo().getPhone())) {
             po.setPhone(after.getBuyerInfo().getPhone());
+            changed = true;
         }
-        if (!java.util.Objects.equals(before.getBuyerInfo().getCooperationStatus(),
+        if (!Objects.equals(before.getBuyerInfo().getCooperationStatus(),
                 after.getBuyerInfo().getCooperationStatus())) {
             po.setCooperationStatus(after.getBuyerInfo().getCooperationStatus());
+            changed = true;
         }
-        if (!java.util.Objects.equals(before.getBuyerInfo().getStatus(), after.getBuyerInfo().getStatus())) {
+        if (!Objects.equals(before.getBuyerInfo().getStatus(), after.getBuyerInfo().getStatus())) {
             po.setStatus(after.getBuyerInfo().getStatus() == null
                     ? null : after.getBuyerInfo().getStatus().getCode());
+            changed = true;
+        }
+        if (!changed) {
+            return;
         }
         po.setUpdatedAt(System.currentTimeMillis());
         buyerMapper.updateById(po);
     }
 
-    /** 修改状态。 */
+    /**
+     * 只更新 status 字段，避免整对象覆盖。
+     */
     @Override
     public void updateStatus(Long id, UserStatusEnum status) {
         BuyerPO po = new BuyerPO();

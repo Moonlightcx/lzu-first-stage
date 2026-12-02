@@ -31,10 +31,6 @@ public interface BuyerFacade {
     @PostMapping(UserApiConstants.BUYER_REGISTER)
     ApiResponse<BuyerResponse> register(@RequestBody RegisterBuyerRequest request);
 
-    /** 查询当前用户。 */
-    @GetMapping(UserApiConstants.BUYER_ME)
-    ApiResponse<BuyerResponse> me();
-
     /** 查询详情。 */
     @GetMapping(UserApiConstants.BUYER_DETAIL)
     ApiResponse<BuyerResponse> detail(@PathVariable("buyerId") Long buyerId);

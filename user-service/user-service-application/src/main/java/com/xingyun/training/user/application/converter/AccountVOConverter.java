@@ -22,13 +22,12 @@ public interface AccountVOConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     AccountVOConverter INSTANCE = Mappers.getMapper(AccountVOConverter.class);
 
-    /** 转换为 VO。 */
-
+    /** 将登录响应 DTO 转换为登录响应 VO。 */
     LoginResponseVO toVO(LoginResponse response);
-    /** 转换为 VO。 */
 
+    /** 将账号响应 DTO 转换为账号响应 VO。 */
     AccountResponseVO toVO(AccountResponse response);
-    /** 转换为 VO。 */
 
+    /** 将短信验证码响应 DTO 转换为短信验证码响应 VO。 */
     SmsCodeResponseVO toVO(SmsCodeResponse response);
 }

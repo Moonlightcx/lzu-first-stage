@@ -3,6 +3,7 @@ package com.xingyun.training.user.application.converter;
 import com.xingyun.training.user.client.domain.response.buyer.BuyerResponse;
 import com.xingyun.training.user.common.domain.dto.buyer.BuyerDTO;
 import com.xingyun.training.user.common.util.MaskUtil;
+import com.xingyun.training.user.domain.aggregate.buyer.entity.BuyerInfo;
 import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Builder;
@@ -23,8 +24,7 @@ public interface BuyerConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     BuyerConverter INSTANCE = Mappers.getMapper(BuyerConverter.class);
 
-
-    /** 转换为 Response。 */
+    /** 将买家聚合转换为对外响应对象（手机号脱敏）。 */
     @Mapping(target = "buyerId", source = "id")
     @Mapping(target = "accountId", source = "accountInfo.accountId")
     @Mapping(target = "name", source = "buyerInfo.name")
@@ -33,7 +33,7 @@ public interface BuyerConverter {
     @Mapping(target = "cooperationStatus", source = "buyerInfo.cooperationStatus")
     BuyerResponse toResponse(Buyer buyer);
 
-    /** 转换为 DTO。 */
+    /** 将买家聚合转换为内部传输对象（手机号脱敏）。 */
     @Mapping(target = "buyerId", source = "id")
     @Mapping(target = "accountId", source = "accountInfo.accountId")
     @Mapping(target = "name", source = "buyerInfo.name")
@@ -45,14 +45,20 @@ public interface BuyerConverter {
     /** 补齐 Response 的脱敏/枚举字段。 */
     @AfterMapping
     default void fillResponse(Buyer buyer, @MappingTarget BuyerResponse response) {
-        response.setPhone(MaskUtil.maskPhone(buyer.getBuyerInfo().getPhone()));
-        response.setStatus(buyer.getBuyerInfo().getStatus() == null ? null : buyer.getBuyerInfo().getStatus().getCode());
+        BuyerInfo info = buyer.getBuyerInfo();
+        if (info != null) {
+            response.setPhone(MaskUtil.maskPhone(info.getPhone()));
+            response.setStatus(info.getStatus() == null ? null : info.getStatus().getCode());
+        }
     }
 
     /** 补齐 DTO 的脱敏/枚举字段。 */
     @AfterMapping
     default void fillDTO(Buyer buyer, @MappingTarget BuyerDTO dto) {
-        dto.setPhone(MaskUtil.maskPhone(buyer.getBuyerInfo().getPhone()));
-        dto.setStatus(buyer.getBuyerInfo().getStatus() == null ? null : buyer.getBuyerInfo().getStatus().getCode());
+        BuyerInfo info = buyer.getBuyerInfo();
+        if (info != null) {
+            dto.setPhone(MaskUtil.maskPhone(info.getPhone()));
+            dto.setStatus(info.getStatus() == null ? null : info.getStatus().getCode());
+        }
     }
 }

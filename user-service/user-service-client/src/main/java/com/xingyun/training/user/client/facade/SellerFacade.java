@@ -31,10 +31,6 @@ public interface SellerFacade {
     @PostMapping(UserApiConstants.SELLER_REGISTER)
     ApiResponse<SellerResponse> register(@RequestBody RegisterSellerRequest request);
 
-    /** 查询当前用户。 */
-    @GetMapping(UserApiConstants.SELLER_ME)
-    ApiResponse<SellerResponse> me();
-
     /** 查询详情。 */
     @GetMapping(UserApiConstants.SELLER_DETAIL)
     ApiResponse<SellerResponse> detail(@PathVariable("sellerId") Long sellerId);

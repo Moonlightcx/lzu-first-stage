@@ -14,7 +14,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * <p> @description 短信验证码接口集成测试：验证 infrastructure-port 的外部调用示例。
+ * <p> @description 集成测试：短信验证码接口集成测试，验证 infrastructure-port 的外部调用示例，按 AAA（Arrange / Act / Assert）组织。
  *
  * @author : 训练项目组
  * @date : 2026-11-29

@@ -1,12 +1,10 @@
 package com.xingyun.training.user.application.converter;
 
-import com.xingyun.training.user.application.domain.request.account.AccountPageQueryRequestVO;
 import com.xingyun.training.user.application.domain.request.account.ChangePasswordRequestVO;
 import com.xingyun.training.user.application.domain.request.account.CreateAccountRequestVO;
 import com.xingyun.training.user.application.domain.request.account.LoginRequestVO;
 import com.xingyun.training.user.application.domain.request.account.SmsCodeRequestVO;
 import com.xingyun.training.user.application.domain.request.account.UpdateStatusRequestVO;
-import com.xingyun.training.user.client.domain.request.account.AccountPageQueryRequest;
 import com.xingyun.training.user.client.domain.request.account.ChangePasswordRequest;
 import com.xingyun.training.user.client.domain.request.account.CreateAccountRequest;
 import com.xingyun.training.user.client.domain.request.account.LoginRequest;
@@ -28,22 +26,18 @@ public interface AccountRequestConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     AccountRequestConverter INSTANCE = Mappers.getMapper(AccountRequestConverter.class);
 
-    /** 转换为 Request。 */
-
+    /** 将登录 VO 转换为登录请求 DTO。 */
     LoginRequest toRequest(LoginRequestVO vo);
-    /** 转换为 Request。 */
 
+    /** 将创建账号 VO 转换为创建账号请求 DTO。 */
     CreateAccountRequest toRequest(CreateAccountRequestVO vo);
-    /** 转换为 Request。 */
 
+    /** 将修改密码 VO 转换为修改密码请求 DTO。 */
     ChangePasswordRequest toRequest(ChangePasswordRequestVO vo);
-    /** 转换为 Request。 */
 
+    /** 将账号启停 VO 转换为启停请求 DTO。 */
     UpdateStatusRequest toRequest(UpdateStatusRequestVO vo);
-    /** 转换为 Request。 */
 
-    AccountPageQueryRequest toRequest(AccountPageQueryRequestVO vo);
-    /** 转换为 Request。 */
-
+    /** 将短信验证码 VO 转换为短信验证码请求 DTO。 */
     SmsCodeRequest toRequest(SmsCodeRequestVO vo);
 }

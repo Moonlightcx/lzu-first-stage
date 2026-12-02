@@ -107,12 +107,6 @@ public class AccountCmdFacadeImpl implements AccountCmdFacade {
         throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
     }
 
-    /** 登出。 */
-    @Override
-    public void logout() {
-        // JWT 无状态，客户端丢弃 token 即可
-    }
-
     /**
      * 调用短信能力发送验证码，返回 mock/真实服务生成的验证码。
      */

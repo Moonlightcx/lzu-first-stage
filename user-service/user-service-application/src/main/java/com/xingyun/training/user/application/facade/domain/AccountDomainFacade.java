@@ -12,22 +12,22 @@ import com.xingyun.training.user.domain.ability.password.PasswordAbility;
  * @date : 2026-11-28
  **/
 public interface AccountDomainFacade {
-    /** getByAccount。 */
 
+    /** 按登录账号查询账号聚合（不存在返回 null）。 */
     Account getByAccount(String account);
-    /** 按 id 查询。 */
 
+    /** 按账号 id 查询账号聚合（不存在抛 ACCOUNT_NOT_FOUND）。 */
     Account getById(Long id);
-    /** 创建。 */
 
+    /** 创建并持久化账号聚合。 */
     Account create(Account account);
-    /** 修改状态。 */
 
+    /** 修改账号启用状态。 */
     void updateStatus(Long id, UserStatusEnum status);
-    /** 修改密码。 */
 
+    /** 校验原密码并修改为新密码。 */
     void changePassword(Long id, String oldPassword, String newPassword, PasswordAbility passwordAbility);
-    /** 分页查询。 */
 
+    /** 分页查询账号列表。 */
     PageResult<Account> page(int page, int size, String keyword, Integer status);
 }

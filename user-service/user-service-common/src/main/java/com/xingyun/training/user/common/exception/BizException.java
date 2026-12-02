@@ -11,11 +11,17 @@ public class BizException extends RuntimeException {
     /** 错误码 */
     private final int code;
 
+    /**
+     * 使用错误码枚举构造业务异常。
+     */
     public BizException(UserServiceErrorCode errorCode) {
         super(errorCode.getMessage());
         this.code = errorCode.getCode();
     }
 
+    /**
+     * 获取业务错误码。
+     */
     public int getCode() {
         return code;
     }

@@ -20,6 +20,9 @@ public enum CooperationStatusEnum {
         this.code = code;
     }
 
+    /**
+     * 获取合作状态码。
+     */
     public int getCode() {
         return code;
     }

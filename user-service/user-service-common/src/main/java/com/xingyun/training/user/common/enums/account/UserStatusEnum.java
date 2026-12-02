@@ -20,6 +20,9 @@ public enum UserStatusEnum {
         this.code = code;
     }
 
+    /**
+     * 获取状态码。
+     */
     public int getCode() {
         return code;
     }

@@ -43,33 +43,33 @@ public interface AccountPOConverter {
     @Mapping(target = "accountInfo.status", source = "status")
     @Mapping(target = "accountInfo.role", source = "role")
     Account toDomain(AccountPO po);
-    /** toPassword。 */
 
+    /** 将密码 hash 字符串转换为 Password 值对象。 */
     default Password toPassword(String hash) {
         return hash == null ? null : Password.of(hash);
     }
-    /** toPhone。 */
 
+    /** 将手机号字符串转换为 Phone 值对象。 */
     default Phone toPhone(String phone) {
         return phone == null ? null : Phone.of(phone);
     }
-    /** toStatus。 */
 
+    /** 将状态码转换为用户状态枚举。 */
     default UserStatusEnum toStatus(Integer code) {
         return UserStatusEnum.from(code);
     }
-    /** fromStatus。 */
 
+    /** 将用户状态枚举转换为状态码。 */
     default Integer fromStatus(UserStatusEnum status) {
         return status == null ? null : status.getCode();
     }
-    /** toRole。 */
 
+    /** 将角色字符串转换为用户角色枚举。 */
     default UserTypeEnum toRole(String role) {
         return role == null ? null : UserTypeEnum.valueOf(role);
     }
-    /** fromRole。 */
 
+    /** 将用户角色枚举转换为角色字符串。 */
     default String fromRole(UserTypeEnum role) {
         return role == null ? null : role.name();
     }

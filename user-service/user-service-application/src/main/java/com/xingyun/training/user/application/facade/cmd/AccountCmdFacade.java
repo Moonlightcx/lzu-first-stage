@@ -15,23 +15,19 @@ import com.xingyun.training.user.client.domain.response.account.SmsCodeResponse;
  * @date : 2026-11-28
  **/
 public interface AccountCmdFacade {
-    /** 登录。 */
+
+    /** 校验账号密码并签发登录令牌。 */
     LoginResponse login(LoginRequest request);
-    /** 创建。 */
 
+    /** 创建账号。 */
     AccountResponse create(CreateAccountRequest request);
-    /** 修改密码。 */
 
+    /** 修改指定账号密码。 */
     void changePassword(Long accountId, ChangePasswordRequest request);
-    /** 修改状态。 */
 
+    /** 修改指定账号启用状态。 */
     void updateStatus(Long accountId, Integer status);
-    /** 登出。 */
 
-    void logout();
-
-    /**
-     * 发送短信验证码。
-     */
+    /** 发送短信验证码。 */
     SmsCodeResponse sendSmsCode(SmsCodeRequest request);
 }

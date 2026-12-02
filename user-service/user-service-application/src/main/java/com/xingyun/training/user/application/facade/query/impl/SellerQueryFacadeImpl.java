@@ -17,13 +17,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class SellerQueryFacadeImpl implements SellerQueryFacade {
 
-    /** 查询当前用户。 */
-    @Override
-    public SellerResponse me() {
-        // TODO 第一周作业：参考 BuyerQueryFacadeImpl.me
-        throw new BizException(UserServiceErrorCode.TODO_NOT_IMPLEMENTED);
-    }
-
     /** 查询详情。 */
     @Override
     public SellerResponse detail(Long sellerId) {

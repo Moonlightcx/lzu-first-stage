@@ -18,7 +18,6 @@ public interface BuyerVOConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     BuyerVOConverter INSTANCE = Mappers.getMapper(BuyerVOConverter.class);
 
-    /** 转换为 VO。 */
-
+    /** 将买家响应 DTO 转换为买家响应 VO。 */
     BuyerResponseVO toVO(BuyerResponse response);
 }

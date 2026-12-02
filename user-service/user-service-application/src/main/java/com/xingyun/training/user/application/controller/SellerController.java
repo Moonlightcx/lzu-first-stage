@@ -50,12 +50,6 @@ public class SellerController {
         return ResponseUtil.success(SellerVOConverter.INSTANCE.toVO(sellerFacade.register(SellerRequestConverter.INSTANCE.toRequest(vo)).getData()));
     }
 
-    /** 当前用户。 */
-    @GetMapping(UserApiConstants.PATH_ME)
-    public ApiResponse<SellerResponseVO> me() {
-        return ResponseUtil.success(SellerVOConverter.INSTANCE.toVO(sellerFacade.me().getData()));
-    }
-
     /** 按 id 查询详情。 */
     @GetMapping(UserApiConstants.PATH_SELLER_DETAIL)
     public ApiResponse<SellerResponseVO> detail(@PathVariable(UserApiConstants.VAR_SELLER_ID) Long sellerId) {

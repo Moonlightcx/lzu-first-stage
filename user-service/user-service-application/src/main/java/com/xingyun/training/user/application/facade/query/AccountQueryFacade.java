@@ -10,12 +10,10 @@ import com.xingyun.training.user.common.domain.dto.PageResult;
  * @date : 2026-11-28
  **/
 public interface AccountQueryFacade {
-    /** 查询当前用户。 */
-    AccountResponse me();
-    /** 查询详情。 */
 
+    /** 按账号 id 查询账号详情。 */
     AccountResponse detail(Long accountId);
-    /** 分页查询。 */
 
+    /** 分页查询账号列表。 */
     PageResult<AccountResponse> page(int page, int size, String keyword, Integer status);
 }

@@ -51,10 +51,16 @@ public enum UserServiceErrorCode {
         this.message = message;
     }
 
+    /**
+     * 获取业务错误码。
+     */
     public int getCode() {
         return code;
     }
 
+    /**
+     * 获取错误提示文案。
+     */
     public String getMessage() {
         return message;
     }

@@ -3,10 +3,15 @@ package com.xingyun.training.user.application.domain.request.account;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
-/** 发送短信验证码请求 VO。 */
+/**
+ * <p> @description 发送短信验证码请求 VO。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-29
+ **/
 @Data
 public class SmsCodeRequestVO {
-    @NotBlank(message = "手机号不能为空")
     /** 手机号 */
+    @NotBlank(message = "手机号不能为空")
     private String phone;
 }

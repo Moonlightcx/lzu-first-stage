@@ -2,7 +2,12 @@ package com.xingyun.training.user.application.domain.response.buyer;
 
 import lombok.Data;
 
-/** 买家响应 VO。 */
+/**
+ * <p> @description 买家响应 VO。
+ *
+ * @author : 训练项目组
+ * @date : 2026-11-29
+ **/
 @Data
 public class BuyerResponseVO {
     /** 买家 id */

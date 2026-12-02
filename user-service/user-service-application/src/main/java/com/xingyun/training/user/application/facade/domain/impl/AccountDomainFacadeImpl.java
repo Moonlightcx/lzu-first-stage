@@ -26,7 +26,7 @@ public class AccountDomainFacadeImpl implements AccountDomainFacade {
         this.accountRepository = accountRepository;
     }
 
-    /** getByAccount。 */
+    /** 按登录账号查询账号聚合（不存在返回 null）。 */
     @Override
     public Account getByAccount(String account) {
         return accountRepository.findByAccount(account).orElse(null);

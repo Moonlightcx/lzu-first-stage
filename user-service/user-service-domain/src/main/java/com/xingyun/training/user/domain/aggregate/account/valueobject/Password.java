@@ -19,10 +19,16 @@ public class Password {
     /** 密码 hash，禁止保存明文 */
     private String hash;
 
+    /**
+     * 根据密码 hash 构造密码值对象。
+     */
     public static Password of(String hash) {
         return new Password(hash);
     }
 
+    /**
+     * 校验明文密码与当前 hash 是否匹配。
+     */
     public boolean matches(String raw, PasswordAbility passwordAbility) {
         return hash != null && passwordAbility.matches(raw, hash);
     }

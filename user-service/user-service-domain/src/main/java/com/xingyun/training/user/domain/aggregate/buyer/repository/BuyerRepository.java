@@ -14,22 +14,34 @@ import java.util.function.Consumer;
  * @date : 2026-11-28
  **/
 public interface BuyerRepository {
-    /** 按 id 查询。 */
 
+    /**
+     * 按买家 id 查询买家聚合。
+     */
     Optional<Buyer> findById(Long id);
-    /** 按账号 id 查询。 */
 
+    /**
+     * 按关联账号 id 查询买家聚合。
+     */
     Optional<Buyer> findByAccountId(Long accountId);
-    /** 分页查询。 */
 
+    /**
+     * 按关键字和状态分页查询买家聚合。
+     */
     PageResult<Buyer> page(int page, int size, String keyword, Integer status);
-    /** 保存。 */
 
+    /**
+     * 新增保存买家聚合（仅用于新建持久化，禁止整对象覆盖更新；更新请使用 update / updateStatus）。
+     */
     Buyer save(Buyer buyer);
-    /** 修改资料。 */
 
+    /**
+     * 按字段差异局部更新买家聚合（仅写入 consumer 修改后的变化字段）。
+     */
     void update(Long id, Consumer<Buyer> consumer);
-    /** 修改状态。 */
 
+    /**
+     * 只更新买家启用/禁用状态。
+     */
     void updateStatus(Long id, UserStatusEnum status);
 }

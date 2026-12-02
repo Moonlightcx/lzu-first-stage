@@ -36,12 +36,6 @@ public class SellerFacadeImpl implements SellerFacade {
         return ResponseUtil.success(sellerCmdFacade.register(request));
     }
 
-    /** 查询当前用户。 */
-    @Override
-    public ApiResponse<SellerResponse> me() {
-        return ResponseUtil.success(sellerQueryFacade.me());
-    }
-
     /** 查询详情。 */
     @Override
     public ApiResponse<SellerResponse> detail(Long sellerId) {

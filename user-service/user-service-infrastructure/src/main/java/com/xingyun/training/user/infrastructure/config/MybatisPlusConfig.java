@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * <p> @description MybatisPlusConfig。
+ * <p> @description MyBatis-Plus 分页插件与 Mapper 扫描配置。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -17,6 +17,9 @@ import org.springframework.context.annotation.Configuration;
 @MapperScan("com.xingyun.training.user.infrastructure.db.mapper")
 public class MybatisPlusConfig {
 
+    /**
+     * 注册 MyBatis-Plus 拦截器（启用分页插件）。
+     */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();

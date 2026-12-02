@@ -17,6 +17,9 @@ public final class SellerDomainService {
     private SellerDomainService() {
     }
 
+    /**
+     * 创建卖家：SellerInfo 放卖家字段，AccountInfo 复用账号聚合的实体。
+     */
     public static Seller create(Account account, String name, String phone, String shopName) {
         Seller seller = new Seller();
         seller.setAccountInfo(account.getAccountInfo());
@@ -27,12 +30,18 @@ public final class SellerDomainService {
         return seller;
     }
 
+    /**
+     * 禁用卖家不允许经营相关操作。
+     */
     public static void assertEnabled(Seller seller) {
         if (seller.getSellerInfo().getStatus() == UserStatusEnum.DISABLED) {
             throw new BizException(UserServiceErrorCode.SELLER_DISABLED);
         }
     }
 
+    /**
+     * 只更新传入的字段，null 表示不修改。
+     */
     public static void updateProfile(Seller seller, String name, String phone, String shopName) {
         if (name != null && !name.isBlank()) {
             seller.getSellerInfo().setName(name);

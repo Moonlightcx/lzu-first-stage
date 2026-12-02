@@ -1,14 +1,23 @@
 package com.xingyun.training.user.server;
 
+import com.xingyun.training.user.application.ability.PasswordAbilityProvider;
+import com.xingyun.training.user.application.ability.TokenAbilityProvider;
+import com.xingyun.training.user.client.facade.AccountFacade;
+import com.xingyun.training.user.client.facade.BuyerFacade;
+import com.xingyun.training.user.domain.ability.token.TokenAbility;
+import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * <p> @description Spring 上下文测试：UserServiceApplicationTests，按 given/when/then 组织。
+ * <p> @description Spring 上下文集成测试：UserServiceApplicationTests，按 AAA（Arrange / Act / Assert）组织。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -20,13 +29,41 @@ class UserServiceApplicationTests {
     private ApplicationContext applicationContext;
 
     @Test
-    void contextLoads() {
-        // Arrange: setup
-
-        // Act: run
+    void coreBeansAreWired() {
+        // Arrange
         ApplicationContext context = applicationContext;
 
-        // Assert: verify（结果断言 + 交互验证）
-        assertNotNull(context);
+        // Act
+        AccountFacade accountFacade = context.getBean(AccountFacade.class);
+        BuyerFacade buyerFacade = context.getBean(BuyerFacade.class);
+        TokenAbilityProvider tokenAbilityProvider = context.getBean(TokenAbilityProvider.class);
+        PasswordAbilityProvider passwordAbilityProvider = context.getBean(PasswordAbilityProvider.class);
+
+        // Assert
+        assertNotNull(accountFacade);
+        assertNotNull(buyerFacade);
+        assertNotNull(tokenAbilityProvider.getDefault());
+        assertNotNull(passwordAbilityProvider.getDefault());
+        assertTrue(passwordAbilityProvider.getDefault().matches(
+                "123456", passwordAbilityProvider.getDefault().encode("123456")));
+    }
+
+    @Test
+    void tokenAbilityIssueAndParseRoundTrip() {
+        // Arrange
+        TokenAbility tokenAbility = applicationContext.getBean(TokenAbilityProvider.class).getDefault();
+        UserContext origin = new UserContext(100L, 100L, "BUYER", "张三");
+
+        // Act
+        String token = tokenAbility.issue(origin);
+        UserContext parsed = tokenAbility.parse(token);
+
+        // Assert
+        assertNotNull(token);
+        assertFalse(token.isBlank());
+        assertEquals(100L, parsed.getAccountId());
+        assertEquals(100L, parsed.getUserId());
+        assertEquals("BUYER", parsed.getRole());
+        assertEquals("张三", parsed.getName());
     }
 }

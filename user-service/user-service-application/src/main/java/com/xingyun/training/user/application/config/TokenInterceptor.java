@@ -4,7 +4,6 @@ import com.xingyun.training.user.common.util.ResponseUtil;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xingyun.training.user.common.domain.constants.AuthConstants;
-import com.xingyun.training.user.common.domain.response.ApiResponse;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
 import com.xingyun.training.user.application.ability.TokenAbilityProvider;

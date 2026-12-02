@@ -3,6 +3,7 @@ package com.xingyun.training.user.application.converter;
 import com.xingyun.training.user.client.domain.response.seller.SellerResponse;
 import com.xingyun.training.user.common.domain.dto.seller.SellerDTO;
 import com.xingyun.training.user.common.util.MaskUtil;
+import com.xingyun.training.user.domain.aggregate.seller.entity.SellerInfo;
 import com.xingyun.training.user.domain.aggregate.seller.root.Seller;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Builder;
@@ -23,8 +24,7 @@ public interface SellerConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     SellerConverter INSTANCE = Mappers.getMapper(SellerConverter.class);
 
-
-    /** 转换为 Response。 */
+    /** 将卖家聚合转换为对外响应对象（手机号脱敏）。 */
     @Mapping(target = "sellerId", source = "id")
     @Mapping(target = "accountId", source = "accountInfo.accountId")
     @Mapping(target = "name", source = "sellerInfo.name")
@@ -33,7 +33,7 @@ public interface SellerConverter {
     @Mapping(target = "status", ignore = true)
     SellerResponse toResponse(Seller seller);
 
-    /** 转换为 DTO。 */
+    /** 将卖家聚合转换为内部传输对象（手机号脱敏）。 */
     @Mapping(target = "sellerId", source = "id")
     @Mapping(target = "accountId", source = "accountInfo.accountId")
     @Mapping(target = "name", source = "sellerInfo.name")
@@ -45,14 +45,20 @@ public interface SellerConverter {
     /** 补齐 Response 的脱敏/枚举字段。 */
     @AfterMapping
     default void fillResponse(Seller seller, @MappingTarget SellerResponse response) {
-        response.setPhone(MaskUtil.maskPhone(seller.getSellerInfo().getPhone()));
-        response.setStatus(seller.getSellerInfo().getStatus() == null ? null : seller.getSellerInfo().getStatus().getCode());
+        SellerInfo info = seller.getSellerInfo();
+        if (info != null) {
+            response.setPhone(MaskUtil.maskPhone(info.getPhone()));
+            response.setStatus(info.getStatus() == null ? null : info.getStatus().getCode());
+        }
     }
 
     /** 补齐 DTO 的脱敏/枚举字段。 */
     @AfterMapping
     default void fillDTO(Seller seller, @MappingTarget SellerDTO dto) {
-        dto.setPhone(MaskUtil.maskPhone(seller.getSellerInfo().getPhone()));
-        dto.setStatus(seller.getSellerInfo().getStatus() == null ? null : seller.getSellerInfo().getStatus().getCode());
+        SellerInfo info = seller.getSellerInfo();
+        if (info != null) {
+            dto.setPhone(MaskUtil.maskPhone(info.getPhone()));
+            dto.setStatus(info.getStatus() == null ? null : info.getStatus().getCode());
+        }
     }
 }

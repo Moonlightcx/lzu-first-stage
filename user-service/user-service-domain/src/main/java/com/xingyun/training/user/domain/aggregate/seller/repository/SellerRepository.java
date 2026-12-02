@@ -14,22 +14,34 @@ import java.util.function.Consumer;
  * @date : 2026-11-28
  **/
 public interface SellerRepository {
-    /** 按 id 查询。 */
 
+    /**
+     * 按卖家 id 查询卖家聚合。
+     */
     Optional<Seller> findById(Long id);
-    /** 按账号 id 查询。 */
 
+    /**
+     * 按关联账号 id 查询卖家聚合。
+     */
     Optional<Seller> findByAccountId(Long accountId);
-    /** 分页查询。 */
 
+    /**
+     * 按关键字和状态分页查询卖家聚合。
+     */
     PageResult<Seller> page(int page, int size, String keyword, Integer status);
-    /** 保存。 */
 
+    /**
+     * 新增保存卖家聚合（仅用于新建持久化，禁止整对象覆盖更新；更新请使用 update / updateStatus）。
+     */
     Seller save(Seller seller);
-    /** 修改资料。 */
 
+    /**
+     * 按字段差异局部更新卖家聚合（仅写入 consumer 修改后的变化字段）。
+     */
     void update(Long id, Consumer<Seller> consumer);
-    /** 修改状态。 */
 
+    /**
+     * 只更新卖家启用/禁用状态。
+     */
     void updateStatus(Long id, UserStatusEnum status);
 }

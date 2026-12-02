@@ -37,13 +37,13 @@ public interface BuyerPOConverter {
     @Mapping(target = "buyerInfo.cooperationStatus", source = "cooperationStatus")
     @Mapping(target = "accountInfo.accountId", source = "accountId")
     Buyer toDomain(BuyerPO po);
-    /** toStatus。 */
 
+    /** 将状态码转换为用户状态枚举。 */
     default UserStatusEnum toStatus(Integer code) {
         return UserStatusEnum.from(code);
     }
-    /** fromStatus。 */
 
+    /** 将用户状态枚举转换为状态码。 */
     default Integer fromStatus(UserStatusEnum status) {
         return status == null ? null : status.getCode();
     }

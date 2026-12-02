@@ -10,12 +10,10 @@ import com.xingyun.training.user.common.domain.dto.PageResult;
  * @date : 2026-11-28
  **/
 public interface SellerQueryFacade {
-    /** 查询当前用户。 */
-    SellerResponse me();
-    /** 查询详情。 */
 
+    /** 按卖家 id 查询卖家详情。 */
     SellerResponse detail(Long sellerId);
-    /** 分页查询。 */
 
+    /** 分页查询卖家列表。 */
     PageResult<SellerResponse> page(int page, int size, String keyword, Integer status);
 }

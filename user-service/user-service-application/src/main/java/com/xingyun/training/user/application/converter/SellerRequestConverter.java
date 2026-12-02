@@ -22,13 +22,12 @@ public interface SellerRequestConverter {
     /** 静态转换器实例，直接通过 INSTANCE 使用，不交给 Spring 注入。 */
     SellerRequestConverter INSTANCE = Mappers.getMapper(SellerRequestConverter.class);
 
-    /** 转换为 Request。 */
-
+    /** 将卖家注册 VO 转换为卖家注册请求 DTO。 */
     RegisterSellerRequest toRequest(RegisterSellerRequestVO vo);
-    /** 转换为 Request。 */
 
+    /** 将修改卖家 VO 转换为修改卖家请求 DTO。 */
     UpdateSellerRequest toRequest(UpdateSellerRequestVO vo);
-    /** 转换为 Request。 */
 
+    /** 将卖家启停 VO 转换为启停请求 DTO。 */
     UpdateStatusRequest toRequest(UpdateSellerStatusRequestVO vo);
 }

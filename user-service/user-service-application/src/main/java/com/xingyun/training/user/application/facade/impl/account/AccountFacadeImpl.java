@@ -52,19 +52,6 @@ public class AccountFacadeImpl implements AccountFacade {
         return ResponseUtil.success(accountCmdFacade.login(request));
     }
 
-    /** 登出。 */
-    @Override
-    public ApiResponse<Void> logout() {
-        accountCmdFacade.logout();
-        return ResponseUtil.success();
-    }
-
-    /** 查询当前用户。 */
-    @Override
-    public ApiResponse<AccountResponse> me() {
-        return ResponseUtil.success(accountQueryFacade.me());
-    }
-
     /**
      * 账号详情。示例简化：未实现 RBAC，生产需在此处加权限校验。
      */

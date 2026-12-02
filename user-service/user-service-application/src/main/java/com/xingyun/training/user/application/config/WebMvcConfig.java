@@ -1,14 +1,12 @@
 package com.xingyun.training.user.application.config;
 
 import com.xingyun.training.user.common.domain.constants.UserApiConstants;
-
-import com.xingyun.training.user.application.config.TokenInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * <p> @description Web/异常配置。
+ * <p> @description Web MVC 配置：注册拦截器与接口放行白名单。
  *
  * @author : 训练项目组
  * @date : 2026-11-28
@@ -23,11 +21,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
         this.tokenInterceptor = tokenInterceptor;
     }
 
-    /** addInterceptors。 */
+    /** 注册登录拦截器并配置免鉴权白名单路径。 */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(tokenInterceptor)
-                .addPathPatterns("/api/**")
+                .addPathPatterns(UserApiConstants.API_PATH_PATTERN)
                 .excludePathPatterns(
                         UserApiConstants.ACCOUNT_LOGIN,
                         UserApiConstants.ACCOUNT_SMS_CODE,

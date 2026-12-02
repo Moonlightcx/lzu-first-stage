@@ -8,6 +8,8 @@ package com.xingyun.training.user.common.domain.constants;
  **/
 public final class UserApiConstants {
 
+    /** API 路径通配符（拦截器拦截范围） */
+    public static final String API_PATH_PATTERN = "/api/**";
     /** 账号基础路径 */
     public static final String ACCOUNT_BASE = "/api/accounts";
     /** 买家基础路径 */
@@ -21,10 +23,6 @@ public final class UserApiConstants {
     public static final String PATH_REGISTER = "/register";
     /** 相对路径：登录 */
     public static final String PATH_LOGIN = "/login";
-    /** 相对路径：登出 */
-    public static final String PATH_LOGOUT = "/logout";
-    /** 相对路径：当前用户 */
-    public static final String PATH_ME = "/me";
     /** 相对路径：分页 */
     public static final String PATH_PAGE = "/page";
     /** 相对路径：账号详情 */
@@ -54,10 +52,6 @@ public final class UserApiConstants {
     public static final String ACCOUNT_CREATE = ACCOUNT_BASE + "/create";
     /** 登录 */
     public static final String ACCOUNT_LOGIN = ACCOUNT_BASE + "/login";
-    /** 登出 */
-    public static final String ACCOUNT_LOGOUT = ACCOUNT_BASE + "/logout";
-    /** 当前账号 */
-    public static final String ACCOUNT_ME = ACCOUNT_BASE + "/me";
     /** 账号详情 */
     public static final String ACCOUNT_DETAIL = ACCOUNT_BASE + "/{accountId}";
     /** 账号分页 */
@@ -71,8 +65,6 @@ public final class UserApiConstants {
 
     /** 买家注册 */
     public static final String BUYER_REGISTER = BUYER_BASE + "/register";
-    /** 买家当前用户 */
-    public static final String BUYER_ME = BUYER_BASE + "/me";
     /** 买家详情 */
     public static final String BUYER_DETAIL = BUYER_BASE + "/{buyerId}";
     /** 买家分页 */
@@ -82,8 +74,6 @@ public final class UserApiConstants {
 
     /** 卖家注册 */
     public static final String SELLER_REGISTER = SELLER_BASE + "/register";
-    /** 卖家当前用户 */
-    public static final String SELLER_ME = SELLER_BASE + "/me";
     /** 卖家详情 */
     public static final String SELLER_DETAIL = SELLER_BASE + "/{sellerId}";
     /** 卖家分页 */

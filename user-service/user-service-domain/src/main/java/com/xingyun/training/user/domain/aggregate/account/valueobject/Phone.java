@@ -18,6 +18,9 @@ public class Phone {
     /** 手机号 */
     private String value;
 
+    /**
+     * 根据手机号字符串构造手机号值对象。
+     */
     public static Phone of(String value) {
         return new Phone(value);
     }
