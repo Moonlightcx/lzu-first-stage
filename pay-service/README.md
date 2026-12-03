@@ -7,10 +7,13 @@ W3 项目。DDD 多模块骨架已初始化，可编译/启动；W3 补业务实
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 export PATH=$JAVA_HOME/bin:$PATH
-mvn -f pay-service/pom.xml -pl pay-service-server -am spring-boot:run
+mvn -f pay-service/pom.xml -DskipTests clean package
+java -jar pay-service/pay-service-server/target/pay-service-server-1.0.0-SNAPSHOT.jar
 ```
 
 Swagger：http://localhost:8083/swagger-ui.html
+
+默认 `local` 使用内存 H2。独立 H2、Nacos 联调和 `dev` 启动见 [环境配置与启动](../tools/README.md)。
 
 ## 范围
 
