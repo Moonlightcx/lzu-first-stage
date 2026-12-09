@@ -161,6 +161,75 @@ flowchart TD
           → SellerRepository.save（accountId）
       ← SellerResponse（手机号已脱敏）
 
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as 卖家调用方
+    participant SC as SellerController
+    participant SF as SellerFacadeImpl
+    participant CF as SellerCmdFacadeImpl
+    participant AD as AccountDomainFacade
+    participant SD as SellerDomainFacade
+    participant DS as SellerDomainService
+    participant AR as AccountRepository
+    participant SR as SellerRepository
+    participant DB as MySQL(account/seller)
+    participant GH as GlobalExceptionHandler
+
+    C->>SC: POST /api/sellers/register（免鉴权）
+    SC->>SC: @Valid 校验参数
+    SC->>SF: register(RegisterSellerRequest)
+    SF->>CF: register(request)
+
+    Note over CF,SR: @Transactional 事务开启（REQUIRED，account 与 seller 同一事务）
+
+    CF->>AD: getByAccount(account)
+    AD->>AR: findByAccount(account)
+    AR->>DB: SELECT * FROM account WHERE account = ?
+    DB-->>AR: 0 行 / 1 行
+    AR-->>AD: Optional<Account>
+    AD-->>CF: Account 或 null
+
+    alt 账号已存在
+        CF-->>GH: BizException(ACCOUNT_EXISTS 1001)
+        GH-->>C: 409 {"code":1001}
+    else 账号可用
+        CF->>AD: getByPhone(phone)
+        AD->>AR: findByPhone(phone)
+        AR->>DB: SELECT 1 FROM account WHERE phone = ?
+        DB-->>AR: 0 行
+        AR-->>CF: null
+        alt 手机号已存在
+            CF-->>GH: BizException(PHONE_EXISTS 1004)
+            GH-->>C: 409 {"code":1004}
+        else 双查通过
+            CF->>CF: PasswordAbility.encode(明文) → $2a$10$...
+            Note over CF: 明文密码到此为止，之后全链路只有 hash
+            CF->>AD: create(account, role=SELLER)
+            AD->>AR: save(account)
+            AR->>DB: INSERT INTO account(...)
+            DB-->>AR: 回填 id = 1
+            AR-->>CF: savedAccount(accountId=1)
+            CF->>DS: create(savedAccount, name, phone, shopName)
+            DS-->>CF: Seller(复用 AccountInfo)
+            CF->>SD: create(seller)
+            SD->>SR: save(seller)
+            SR->>DB: INSERT INTO seller(account_id=1, ...)
+            DB-->>SR: 回填 id = 1
+            SR-->>SD: savedSeller
+            alt 写入失败或抛异常
+                Note over CF,DB: 事务回滚：account 与 seller 均无新增记录
+                CF-->>GH: 500 / DuplicateKeyException → 1012
+                GH-->>C: 500 或 409
+            else 写入成功
+                Note over CF,DB: 事务提交（两表各 1 行）
+                CF-->>SF: SellerResponse
+                SF-->>SC: ApiResponse.success
+                SC-->>C: 200 {"code":0}
+            end
+        end
+    end
+```
 ## 7. 接口设计
 
 ### 账号
