@@ -161,6 +161,61 @@ flowchart TD
           → SellerRepository.save（accountId）
       ← SellerResponse（手机号已脱敏）
 
+sequenceDiagram
+autonumber
+participant C as Client
+participant SC as SellerController
+participant SF as SellerFacadeImpl
+participant CF as SellerCmdFacadeImpl
+participant AD as AccountDomainFacade
+participant SD as SellerDomainFacade
+participant DS as SellerDomainService
+participant AR as AccountRepository
+participant SR as SellerRepository
+participant GH as GlobalExceptionHandler
+
+    C->>SC: POST /api/sellers/register
+    SC->>SC: @Valid 参数校验
+    SC->>SF: register(request)
+    SF->>CF: register(request)
+
+    Note over CF,SR: @Transactional 事务边界开始
+
+    CF->>AD: getByAccount(account)
+    AD->>AR: findByAccount(account)
+    AR-->>AD: Optional<Account>
+    AD-->>CF: Account 或 null
+
+    alt 账号已存在
+        CF-->>GH: BizException(ACCOUNT_EXISTS)
+        GH-->>C: 409 {"code":1001}
+    else 账号可用
+        CF->>AD: getByPhone(phone)
+        AD->>AR: findByPhone(phone)
+        AR-->>AD: Optional<Account>
+        AD-->>CF: Account 或 null
+        alt 手机号已存在
+            CF-->>GH: BizException(PHONE_EXISTS)
+            GH-->>C: 409 {"code":1004}
+        else 双查通过
+            CF->>CF: PasswordAbility.encode(明文)
+            CF->>AD: create(account, role=SELLER)
+            AD->>AR: save(account)
+            AR-->>AD: account(回填 accountId)
+            AD-->>CF: savedAccount
+            CF->>DS: create(savedAccount, name, phone, shopName)
+            DS-->>CF: Seller(复用 AccountInfo)
+            CF->>SD: create(seller)
+            SD->>SR: save(seller)
+            SR-->>SD: seller(回填 sellerId)
+            SD-->>CF: savedSeller
+            CF-->>SF: SellerResponse
+            SF-->>SC: ApiResponse.success
+            SC-->>C: 200 {"code":0}
+        end
+    end
+
+    Note over CF,SR: 写入失败或抛出异常 → 回滚：account 与 seller 均无新增记录
 ## 7. 接口设计
 
 ### 账号
