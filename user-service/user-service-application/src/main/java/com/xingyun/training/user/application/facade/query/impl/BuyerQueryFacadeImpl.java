@@ -7,6 +7,7 @@ import com.xingyun.training.user.application.facade.query.BuyerQueryFacade;
 import com.xingyun.training.user.client.domain.response.account.AccountResponse;
 import com.xingyun.training.user.client.domain.response.buyer.BuyerResponse;
 import com.xingyun.training.user.common.domain.constants.PageConstants;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.common.domain.dto.PageResult;
 import com.xingyun.training.user.common.exception.BizException;
@@ -46,6 +47,7 @@ public class BuyerQueryFacadeImpl implements BuyerQueryFacade {
                 ? PageConstants.DEFAULT_SIZE
                 : Math.min(size, PageConstants.MAX_SIZE);
         String normalizedKeyword = keyword == null ? null : keyword.trim();
+        UserStatusEnum.from(status);
 
         PageResult<Buyer> result = buyerDomainFacade.page(
                 normalizedPage, normalizedSize, normalizedKeyword, status);

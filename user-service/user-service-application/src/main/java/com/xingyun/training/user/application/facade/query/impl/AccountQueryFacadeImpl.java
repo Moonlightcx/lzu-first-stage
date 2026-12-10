@@ -36,6 +36,7 @@ public class AccountQueryFacadeImpl implements AccountQueryFacade {
 
     /** 分页查询。 */
     /** AI生成 */
+    /** 留有问题 */
     @Override
     public PageResult<AccountResponse> page(int page, int size, String keyword, Integer status) {
         // TODO 第一周作业：参考 BuyerQueryFacadeImpl.page
