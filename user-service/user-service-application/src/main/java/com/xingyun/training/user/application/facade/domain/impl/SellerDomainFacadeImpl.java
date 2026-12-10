@@ -9,7 +9,6 @@ import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
 import com.xingyun.training.user.domain.aggregate.account.repository.AccountRepository;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
-import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import com.xingyun.training.user.domain.aggregate.seller.repository.SellerRepository;
 import com.xingyun.training.user.domain.aggregate.seller.root.Seller;
 import org.springframework.stereotype.Service;
