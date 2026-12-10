@@ -330,13 +330,17 @@ sequenceDiagram
                 Note over SR: SQL: UPDATE seller SET 变化的列 WHERE id = ?
             end
             SR-->>SD: void
-            SD->>SR: findById(id) 回查最新值
+            SD-->>CF: void
+            CF->>SD: getById(id) 回查最新值
+            SD->>SR: findById(id)
             SR-->>SD: Seller
+            SD->>SD: enrich AccountInfo 回填
             Note over CF,SR: 只改单表单条，不加 @Transactional
             SD-->>CF: Seller
             CF->>CF: SellerConverter 脱敏
             CF-->>SC: SellerResponse
             SC-->>C: 200 {"code":0}
+
         end
     end
 ```

@@ -63,7 +63,9 @@ public class SellerRepositoryImpl implements SellerRepository {
         // TODO 第一周作业：参考 BuyerRepositoryImpl.page
         LambdaQueryWrapper<SellerPO> wrapper = new LambdaQueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
-            wrapper.and(w -> w.like(SellerPO::getName, keyword).or().like(SellerPO::getPhone, keyword));
+            wrapper.and(w -> w.like(SellerPO::getName, keyword)
+                    .or().like(SellerPO::getPhone, keyword)
+                    .or().like(SellerPO::getShopName, keyword));
         }
         if (status != null) {
             wrapper.eq(SellerPO::getStatus, status);

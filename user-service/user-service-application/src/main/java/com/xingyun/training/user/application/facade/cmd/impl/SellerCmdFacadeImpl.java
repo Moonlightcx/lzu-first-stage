@@ -1,10 +1,8 @@
 package com.xingyun.training.user.application.facade.cmd.impl;
 
 import com.xingyun.training.user.application.ability.PasswordAbilityProvider;
-import com.xingyun.training.user.application.converter.BuyerConverter;
 import com.xingyun.training.user.application.converter.SellerConverter;
 import com.xingyun.training.user.application.facade.domain.AccountDomainFacade;
-import com.xingyun.training.user.application.facade.domain.BuyerDomainFacade;
 import com.xingyun.training.user.application.facade.domain.SellerDomainFacade;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.common.enums.account.UserTypeEnum;
@@ -19,14 +17,10 @@ import com.xingyun.training.user.domain.aggregate.account.entity.AccountInfo;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Password;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.Phone;
-import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import com.xingyun.training.user.domain.aggregate.seller.root.Seller;
-import com.xingyun.training.user.domain.service.BuyerDomainService;
 import com.xingyun.training.user.domain.service.SellerDomainService;
-import org.apache.catalina.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 /**
  * <p> @description 写操作门面。
@@ -54,14 +48,21 @@ public class SellerCmdFacadeImpl implements SellerCmdFacade {
 
     /** 注册。 */
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public SellerResponse register(RegisterSellerRequest request) {
         // TODO 第一周作业：参考 BuyerCmdFacadeImpl.register，创建账号（role=SELLER）+ 卖家
         if (accountDomainFacade.getByAccount(request.getAccount()) != null) {
             throw new BizException(UserServiceErrorCode.ACCOUNT_EXISTS);
         }
+        if (accountDomainFacade.getByPhone(request.getPhone()) != null) {
+            throw new BizException(UserServiceErrorCode.PHONE_EXISTS);
+        }
+
         Account account = new Account();
         AccountInfo info = account.getAccountInfo();
+
+        info.setAccount(request.getAccount().trim());
+
         info.setPassword(Password.of(passwordAbilityProvider.getDefault().encode(request.getPassword())));
         info.setName(request.getName());
         info.setPhone(Phone.of(request.getPhone()));
@@ -69,7 +70,7 @@ public class SellerCmdFacadeImpl implements SellerCmdFacade {
         info.setRole(UserTypeEnum.SELLER);
         Account savedAccount = accountDomainFacade.create(account);
 
-        Seller seller = SellerDomainService.create(savedAccount, request.getName(), request.getPhone(),request.getShopName());
+        Seller seller = SellerDomainService.create(savedAccount, request.getName(), request.getPhone(), request.getShopName());
         Seller savedSeller = sellerDomainFacade.create(seller);
         return SellerConverter.INSTANCE.toResponse(savedSeller);
     }

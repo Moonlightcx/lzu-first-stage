@@ -1,19 +1,11 @@
 package com.xingyun.training.user.application.facade.query.impl;
-
-import com.xingyun.training.user.application.converter.BuyerConverter;
 import com.xingyun.training.user.application.converter.SellerConverter;
-import com.xingyun.training.user.application.facade.domain.BuyerDomainFacade;
 import com.xingyun.training.user.application.facade.domain.SellerDomainFacade;
-import com.xingyun.training.user.client.domain.response.buyer.BuyerResponse;
 import com.xingyun.training.user.common.domain.constants.PageConstants;
 import com.xingyun.training.user.common.enums.account.UserStatusEnum;
-import com.xingyun.training.user.common.exception.BizException;
-import com.xingyun.training.user.common.exception.UserServiceErrorCode;
-
 import com.xingyun.training.user.application.facade.query.SellerQueryFacade;
 import com.xingyun.training.user.client.domain.response.seller.SellerResponse;
 import com.xingyun.training.user.common.domain.dto.PageResult;
-import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
 import com.xingyun.training.user.domain.aggregate.seller.root.Seller;
 import org.springframework.stereotype.Service;
 

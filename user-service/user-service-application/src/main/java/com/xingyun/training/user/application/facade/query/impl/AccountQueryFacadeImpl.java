@@ -5,9 +5,7 @@ import com.xingyun.training.user.application.facade.domain.AccountDomainFacade;
 import com.xingyun.training.user.application.facade.query.AccountQueryFacade;
 import com.xingyun.training.user.client.domain.response.account.AccountResponse;
 import com.xingyun.training.user.common.domain.constants.PageConstants;
-import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.common.domain.dto.PageResult;
-import com.xingyun.training.user.common.exception.BizException;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import org.springframework.stereotype.Service;
 
@@ -34,8 +32,9 @@ public class AccountQueryFacadeImpl implements AccountQueryFacade {
         return AccountConverter.INSTANCE.toResponse(accountDomainFacade.getById(accountId));
     }
 
-    /** 分页查询。 */
-    /** AI生成 */
+    /**
+     * 分页查询：page/size 归一化、keyword 去空格、domain 查分页后逐条转 Response。
+     */
     /** 留有问题 */
     @Override
     public PageResult<AccountResponse> page(int page, int size, String keyword, Integer status) {

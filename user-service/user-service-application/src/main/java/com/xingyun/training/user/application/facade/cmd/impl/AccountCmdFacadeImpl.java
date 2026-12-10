@@ -119,12 +119,18 @@ public class AccountCmdFacadeImpl implements AccountCmdFacade {
     @Override
     public void updateStatus(Long accountId, Integer status) {
         // TODO 第一周作业：UserStatusEnum.from + AccountDomainFacade.updateStatus
+        UserContext current = UserContextHolder.get();
+        if (current == null) {
+            throw new BizException(UserServiceErrorCode.UNAUTHORIZED);
+        }
+        if (!Objects.equals(current.getAccountId(), accountId)) {
+            throw new BizException(UserServiceErrorCode.FORBIDDEN);
+        }
         UserStatusEnum userStatus = UserStatusEnum.from(status);
         if (userStatus == null) {
             throw new BizException(UserServiceErrorCode.STATUS_INVALID);
         }
         accountDomainFacade.updateStatus(accountId, userStatus);
-
     }
 
     /**
