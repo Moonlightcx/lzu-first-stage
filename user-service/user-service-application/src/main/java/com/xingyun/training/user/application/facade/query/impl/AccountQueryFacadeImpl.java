@@ -6,6 +6,7 @@ import com.xingyun.training.user.application.facade.query.AccountQueryFacade;
 import com.xingyun.training.user.client.domain.response.account.AccountResponse;
 import com.xingyun.training.user.common.domain.constants.PageConstants;
 import com.xingyun.training.user.common.domain.dto.PageResult;
+import com.xingyun.training.user.common.enums.account.UserStatusEnum;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import org.springframework.stereotype.Service;
 
@@ -44,7 +45,7 @@ public class AccountQueryFacadeImpl implements AccountQueryFacade {
                 ? PageConstants.DEFAULT_SIZE
                 : Math.min(size, PageConstants.MAX_SIZE);
         String normalizedKeyword = keyword == null ? null : keyword.trim();
-
+        UserStatusEnum.from(status);
         PageResult<Account> result = accountDomainFacade.page(
                 normalizedPage, normalizedSize, normalizedKeyword, status);
         List<AccountResponse> list = result.getList() == null
