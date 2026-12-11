@@ -2,6 +2,7 @@ package com.xingyun.training.user.server;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xingyun.training.user.common.exception.UserServiceErrorCode;
 import com.xingyun.training.user.common.util.MaskUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Map;
 
@@ -37,6 +39,9 @@ class SellerRegisterIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void registerLoginAndQueryDetail() throws Exception {
@@ -113,7 +118,115 @@ class SellerRegisterIntegrationTest {
         assertEquals("SELLER", accountDetailBody.path("data").path("role").asText());
     }
 
+    @Test
+    void registerShouldReturn409WhenAccountExists() throws Exception {
+        // Arrange
+        long nano = System.nanoTime();
+        String account = "seller" + nano;
+        String phone = "138" + String.format("%08d", Math.abs(nano % 100_000_000));
+        Map<String, Object> first = Map.of(
+                "account", account, "password", "123456", "name", "李四",
+                "phone", phone, "shopName", "兰州优选旗舰店");
+        assertEquals(200, restTemplate.postForEntity(
+                url("/api/sellers/register"), first, String.class).getStatusCode().value());
+
+        String anotherPhone = "139" + String.format("%08d", Math.abs((nano + 1) % 100_000_000));
+        Map<String, Object> duplicate = Map.of(
+                "account", account, "password", "123456", "name", "李四",
+                "phone", anotherPhone, "shopName", "兰州优选旗舰店");
+
+        // Act
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                url("/api/sellers/register"), duplicate, String.class);
+
+        // Assert
+        assertEquals(409, response.getStatusCode().value());
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertEquals(UserServiceErrorCode.ACCOUNT_EXISTS.getCode(), body.path("code").asInt());
+    }
+
+    @Test
+    void registerShouldReturn409WhenPhoneExists() throws Exception {
+        // Arrange
+        long nano = System.nanoTime();
+        String phone = "138" + String.format("%08d", Math.abs(nano % 100_000_000));
+        Map<String, Object> first = Map.of(
+                "account", "sellerA" + nano, "password", "123456", "name", "李四",
+                "phone", phone, "shopName", "兰州优选旗舰店");
+        assertEquals(200, restTemplate.postForEntity(
+                url("/api/sellers/register"), first, String.class).getStatusCode().value());
+
+        Map<String, Object> duplicate = Map.of(
+                "account", "sellerB" + nano, "password", "123456", "name", "王五",
+                "phone", phone, "shopName", "兰州优选旗舰店");
+
+        // Act
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                url("/api/sellers/register"), duplicate, String.class);
+
+        // Assert
+        assertEquals(409, response.getStatusCode().value());
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertEquals(UserServiceErrorCode.PHONE_EXISTS.getCode(), body.path("code").asInt());
+    }
+
+    @Test
+    void registerShouldReturn400WhenShopNameBlank() throws Exception {
+        // Arrange
+        long nano = System.nanoTime();
+        Map<String, Object> register = Map.of(
+                "account", "seller" + nano,
+                "password", "123456",
+                "name", "李四",
+                "phone", "138" + String.format("%08d", Math.abs(nano % 100_000_000)),
+                "shopName", "");
+
+        // Act
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                url("/api/sellers/register"), register, String.class);
+
+        // Assert
+        assertEquals(400, response.getStatusCode().value());
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertEquals(UserServiceErrorCode.PARAM_ERROR.getCode(), body.path("code").asInt());
+    }
+
+    @Test
+    void registerShouldRollbackBothTablesWhenSellerWriteFails() throws Exception {
+        // Arrange
+        cleanTables();
+        long nano = System.nanoTime();
+        Map<String, Object> register = Map.of(
+                "account", "seller" + nano,
+                "password", "123456",
+                "name", "李四",
+                "phone", "138" + String.format("%08d", Math.abs(nano % 100_000_000)),
+                "shopName", "x".repeat(200));
+
+        // Act: shop_name 超长，account 写入成功后 seller 写入失败，应触发事务回滚
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                url("/api/sellers/register"), register, String.class);
+
+        // Assert: 返回 500，且 account 与 seller 两表均无残留记录
+        assertEquals(500, response.getStatusCode().value());
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertEquals(UserServiceErrorCode.INTERNAL_ERROR.getCode(), body.path("code").asInt());
+        assertEquals(0, countRows("account"));
+        assertEquals(0, countRows("seller"));
+    }
+
     private String url(String path) {
         return "http://localhost:" + port + path;
+    }
+
+    private int countRows(String table) {
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table, Integer.class);
+        return count == null ? 0 : count;
+    }
+
+    private void cleanTables() {
+        jdbcTemplate.update("DELETE FROM seller");
+        jdbcTemplate.update("DELETE FROM buyer");
+        jdbcTemplate.update("DELETE FROM account");
     }
 }
