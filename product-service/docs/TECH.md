@@ -244,8 +244,8 @@ sequenceDiagram
 | POST | /api/products | 发布商品（校验卖家、类目、必填属性、SKU） | 是 |
 | GET | /api/products/{id} | 商品详情（SPU + 全部 SKU） | 是 |
 | GET | /api/products/page | 商品分页（keyword/status/categoryId） | 是 |
-| PUT | /api/products/{id}/on | 上架（复检属性与可用 SKU） | 是 |
-| PUT | /api/products/{id}/off | 下架（直接置 OFF） | 是 |
+| PUT | /api/products/{id}/on | 上架（复检类目，必填属性与可用 SKU） | 是 |
+| PUT | /api/products/{id}/off | 下架（下架不影响历史订单）                 | 是 |
 
 ### 交易支撑（2 内部，供 W3 支付域）
 
@@ -262,7 +262,7 @@ sequenceDiagram
 - `UserAbility` 接口在 `domain/ability/user/`；`UserAbilityImpl`、`UserProxy` 在 `infrastructure-port`。
 - product 通过依赖 `user-service-client` 复用 `SellerFacade`、`SellerResponse`、`ApiResponse` 类型；`SellerResponse.status` 1 启用 / 0 禁用，据此拒绝发布（HTTP 403）。
 - 为什么必须透传 Token：OpenFeign 默认不带当前线程请求头，user-service 同样拦截 `/api/**`，不透传会 401。
-- 透传要点：在 `infrastructure-port` 注册 Feign `RequestInterceptor`，从 `RequestContextHolder` 读当前 `Authorization` 写入 `RequestTemplate.header("Authorization", token)`。
+- 透传要点：在 `infrastructure-port` 定义 `FeignAuthInterceptor implements RequestInterceptor`，从 `RequestContextHolder` 读当前 `Authorization`，非空则写入 `RequestTemplate.header("Authorization", token)`。
 
 ### 8.2 类目树 O(N) 与 Set 防成环
 
@@ -283,7 +283,7 @@ sequenceDiagram
 ### 8.5 防超卖
 
 - 反例：先 `SELECT stock` → Java 判断 → 再 `UPDATE`，即使加了 `@Transactional` 也会并发读同一旧值扣成负数。
-- 标准 SQL：`UPDATE sku SET stock = stock - ? WHERE id = ? AND stock >= ? AND status = 1`。
+- 标准 SQL：`UPDATE sku SET stock = stock - #{qty}, updated_at = #{now} WHERE id = #{skuId} AND stock >= #{qty} AND status = 1`（只走主键行锁，杜绝锁全表）。
 - 判定：先 `findById` 确认存在（否则 SKU_NOT_FOUND 4201），执行条件更新拿影响行数，`rows == 0` 抛 STOCK_NOT_ENOUGH(4202)，禁止静默返回 false。
 
 ### 8.6 Nacos / Feign
@@ -294,28 +294,40 @@ sequenceDiagram
 
 ## 9. 错误码
 
-| code | 说明 |
+错误码统一收口在 `common/exception/ErrorCode`（现为 `common/api/ErrorCode`，实现时重命名为 `ProductServiceErrorCode`，重命名动作延后执行）。
+
+| 枚举常量 | code | 说明 |
+|---|---|---|
+| SUCCESS | 0 | 成功 |
+| PARAM_ERROR | 400 | 参数错误 |
+| UNAUTHORIZED | 401 | 未登录或登录已过期 |
+| FORBIDDEN | 403 | 无权限 |
+| NOT_FOUND | 404 | 资源不存在 |
+| CONFLICT | 409 | 资源冲突 |
+| INTERNAL_ERROR | 500 | 系统异常 |
+| CATEGORY_NOT_FOUND | 4001 | 类目不存在 |
+| CATEGORY_NAME_EXISTS | 4002 | 同级类目重名 |
+| CATEGORY_CYCLE | 4003 | 类目不能成环 |
+| ATTRIBUTE_REQUIRED | 4004 | 必填属性缺失 |
+| PRODUCT_NOT_FOUND | 4101 | 商品不存在 |
+| SKU_NOT_FOUND | 4201 | SKU 不存在 |
+| STOCK_NOT_ENOUGH | 4202 | 库存不足 |
+
+业务码 → HTTP 状态映射（由 GlobalExceptionHandler 统一转换）：
+
+| HTTP | 对应 ErrorCode |
 |---|---|
-| 0 | 成功 |
-| 400 | 参数错误 |
-| 401 | 未登录/token 无效 |
-| 403 | 无权限（卖家禁用等） |
-| 404 | 资源不存在 |
-| 409 | 资源冲突 |
-| 500 | 系统异常 |
-| 4001 | 类目不存在 |
-| 4002 | 同级类目重名 |
-| 4003 | 类目不能成环 |
-| 4004 | 必填属性缺失 |
-| 4101 | 商品不存在 |
-| 4201 | SKU 不存在 |
-| 4202 | 库存不足 |
+| 400 | PARAM_ERROR(400)、CATEGORY_CYCLE(4003)、ATTRIBUTE_REQUIRED(4004)、无可用 SKU 上架 / 负库存 |
+| 401 | TokenInterceptor 直接拦截（未带 Bearer Token 或 JWT 过期） |
+| 403 | Feign 调 user-service 验卖家（不存在或禁用） |
+| 404 | CATEGORY_NOT_FOUND(4001)、PRODUCT_NOT_FOUND(4101)、SKU_NOT_FOUND(4201) |
+| 409 | CATEGORY_NAME_EXISTS(4002)、DuplicateKeyException、STOCK_NOT_ENOUGH(4202) |
 
 ## 10. 测试
 
 - 单元：CategoryDomainService（防成环）、AttributeTemplateDomainService（重名校验）、ProductDomainService（发布校验）、SkuRepository 条件更新。
 - 集成：发布商品（SPU+SKU 落库、缺必填属性/非法价格/负库存拦截）、类目树 O(N)、跨服务卖家校验（Mock UserProxy）、上架复检。
-- 并发：10 线程 `CountDownLatch` + 真实 H2 抢最后 1 件库存，断言 1 成功 9 拒绝且 stock==0。
+- 并发：10 线程 `CountDownLatch` + 真实 H2 抢最后 1 件库存，三断言：`success==1`（恰好 1 人抢到）、`rejected==9`（均精确捕获 STOCK_NOT_ENOUGH/4202）、`stock==0`（绝不扣成负数）。
 - 覆盖率：第一阶段目标行 70%/分支 50%，收口 80%/60%。
 - 一条命令：`mvn -f product-service/pom.xml clean test`。
 
@@ -341,7 +353,7 @@ sequenceDiagram
 
     product-service
     ├── product-service-client       client/facade + client/domain/{request,response}/<聚合>（ProductFacade、*Request/*Response）
-    ├── product-service-common       common/exception(ProductServiceErrorCode)、common/domain/{constants,dto,response}、common/enums/<聚合>、common/util
+    ├── product-service-common       common/exception(ProductServiceErrorCode)、common/domain/constants(ProductApiConstants、PageConstants)、common/domain/{dto,response}、common/enums/<聚合>、common/util
     ├── product-service-domain       aggregate/<聚合>/{root,entity,valueobject,repository}、service(静态*DomainService)、ability/user
     ├── product-service-application  controller、facade/{cmd,query,domain,impl/<领域>}、domain/{request,response}(VO)、converter(Request/VO/Converter)、ability、config
     ├── product-service-infrastructure db/{entity(PO),mapper,converter(POConverter),repository(RepositoryImpl)}、config
@@ -356,7 +368,7 @@ sequenceDiagram
 
 | 步 | 模块 | 内容 |
 |---|---|---|
-| ① | common & domain | 补 `Price`/`Stock` 值对象与错误码常量 |
+| ① | common & domain | 补 `Price`/`Stock` 值对象；`ErrorCode` 重命名 `ProductServiceErrorCode` 并移入 common/exception（延后执行） |
 | ② | client | `CategoryUpdateRequest` 补 `parentId`；`page` 补 `categoryId` |
 | ③ | application | 定义 Category/Attr/Product 的 Cmd/Query 接口 |
 | ④ | domain 服务 | 定义 `*DomainFacade` 与静态 `*DomainService` 签名 |
