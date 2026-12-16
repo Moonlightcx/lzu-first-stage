@@ -7,6 +7,7 @@
 | 2026-11-28 | 1.0.0 | 训练项目组 | 初始化 |
 | 2026-12-15 | 1.1.0 | 学员 | S1 需求评审：补类目防成环、条件更新防超卖、跨服务卖家校验、商品发布时序图 |
 
+
 ## 1. 术语
 
 | 术语 | 说明 |
@@ -24,7 +25,7 @@
 - 类目：新增/修改（父类目、层级、排序、启停；同级重名拦截、修改父类目防成环）、完整树查询。
 - 属性模板：新增/列表；所属类目须存在；同一类目下属性名不重复；支持按类目筛选。
 - 商品：发布（SPU + 至少 1 个 SKU，落库为草稿态）、详情/分页（关键词/状态/类目筛选）、上架（复检）/下架。
-- 交易支撑：规格查询（实时单价、库存、可售状态）、库存扣减（原子、防超卖）。
+- 交易支撑：规格查询（实时单价、库存、可售状态）、库存扣减（原子、防超卖）。本周只交付这 2 个内部接口的原子能力；交易侧完整「查价 → 抢购」链路属 W3 支付域。
 - 不做：品牌管理、营销促销价/优惠券、多仓库存中心、自动生成多规格组合矩阵、图片/富文本存储服务。
 
 ## 3. 用例
@@ -59,13 +60,14 @@ flowchart TD
 |---|---|---|
 | Category | —（基础字段） | 层级、同级排序、启停、父类目变更防成环 |
 | AttributeTemplate | —（基础字段） | 属性定义、可选值、规格维度、必填标记 |
-| Product | Sku（实体）、Price（VO）、Stock（VO） | SPU 共性 + SKU 明细、发布/上下架、扣库存 |
+| Product | Sku（实体，1:N）、Price（VO）、Stock（VO） | SPU 共性 + 多个 SKU 明细、发布/上下架、扣库存 |
 
 ### 4.2 关键不变性
 
-- 顶级类目 `parentId=0、level=1`；子类目 `level = 父.level + 1` 且父类目必须启用。
+- 顶级类目 `parentId=0、level=1`；子类目 `level = 父.level + 1` 且父类目必须启用；层级不设上限（当前业务三级够用，实现不写死 maxLevel，靠 `level=父+1` 动态算）。
 - 同一上级类目下类目名唯一；修改 `parentId` 绝不能成环（不能指向自身或自身子孙）。
 - 同一类目下属性名唯一；属性所属类目必须存在。
+- 价格只挂在 SKU：商品属性（描述性参数，`skuDimension=0`）不影响价格；销售属性（规格维度 `skuDimension=1`）决定 SKU 规格，进而决定价格。
 - 发布商品：卖家启用、类目存在且启用、该类目下必填属性齐全、至少 1 个 SKU、价格 Long 分、库存非负。
 - 扣库存必须 `stock >= quantity` 且 SKU 可售，库存绝不扣成负数。
 
@@ -263,6 +265,7 @@ sequenceDiagram
 - product 通过依赖 `user-service-client` 复用 `SellerFacade`、`SellerResponse`、`ApiResponse` 类型；`SellerResponse.status` 1 启用 / 0 禁用，据此拒绝发布（HTTP 403）。
 - 为什么必须透传 Token：OpenFeign 默认不带当前线程请求头，user-service 同样拦截 `/api/**`，不透传会 401。
 - 透传要点：在 `infrastructure-port` 定义 `FeignAuthInterceptor implements RequestInterceptor`，从 `RequestContextHolder` 读当前 `Authorization`，非空则写入 `RequestTemplate.header("Authorization", token)`。
+- 边界：port 层只放防腐与跨服务技术（`UserProxy`/`UserAbilityImpl`/`FeignAuthInterceptor`），不承载商品域业务规则（发布校验、类目、库存等规则一律在 domain/cmd 层消费 UserAbility 结果完成）。
 
 ### 8.2 类目树 O(N) 与 Set 防成环
 
