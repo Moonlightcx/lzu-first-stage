@@ -297,7 +297,7 @@ sequenceDiagram
 
 ## 9. 错误码
 
-错误码统一收口在 `common/exception/ErrorCode`（现为 `common/api/ErrorCode`，实现时重命名为 `ProductServiceErrorCode`，重命名动作延后执行）。
+错误码统一收口在 `common/exception/ProductServiceErrorCode`
 
 | 枚举常量 | code | 说明 |
 |---|---|---|
