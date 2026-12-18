@@ -16,6 +16,7 @@ import com.xingyun.training.product.domain.aggregate.product.entity.Sku;
 import com.xingyun.training.product.domain.aggregate.product.root.Product;
 import com.xingyun.training.product.domain.service.ProductDomainService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +43,7 @@ public class ProductCmdFacadeImpl implements ProductCmdFacade {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public ProductResponse publish(ProductCreateRequest request) {
         // 1. 远程卖家校验（本地事务之前）
         userAbility.verifySellerEnabled();
@@ -61,7 +63,6 @@ public class ProductCmdFacadeImpl implements ProductCmdFacade {
         // 4. 发布校验（纯规则，事务外）
         ProductDomainService.validatePublish(product, category, templates);
 
-        // 5. SPU+SKU 事务落库（@Transactional 在 ProductDomainFacadeImpl.create）
         Product saved = productDomainFacade.create(product);
         return ProductConverter.INSTANCE.toResponse(saved);
     }

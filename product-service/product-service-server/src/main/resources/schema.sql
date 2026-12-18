@@ -55,3 +55,4 @@ CREATE TABLE sku (
     version INT DEFAULT 0
 );
 CREATE INDEX idx_sku_product ON sku(product_id);
+CREATE UNIQUE INDEX uk_sku_product_spec ON sku(product_id, spec);

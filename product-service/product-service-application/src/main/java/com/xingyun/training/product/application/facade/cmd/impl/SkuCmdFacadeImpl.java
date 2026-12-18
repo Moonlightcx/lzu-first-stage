@@ -4,6 +4,7 @@ import com.xingyun.training.product.application.facade.cmd.SkuCmdFacade;
 import com.xingyun.training.product.application.facade.domain.SkuDomainFacade;
 import com.xingyun.training.product.client.request.StockDeductRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * SKU 写门面实现。
@@ -18,6 +19,7 @@ public class SkuCmdFacadeImpl implements SkuCmdFacade {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean deductStock(Long skuId, StockDeductRequest request) {
         return skuDomainFacade.deductStock(skuId, request.getQuantity());
     }
