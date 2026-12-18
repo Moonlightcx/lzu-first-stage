@@ -22,6 +22,9 @@ public interface CategoryDomainFacade {
     /** 全量查询（sort 升序），供类目树 O(N) 组装与防环 nodeMap。 */
     List<Category> findAll();
 
-    /** 局部更新类目（Consumer 差异字段，含防环/同级重名校验）。 */
+    /** 同级类目名是否存在（排除 excludeId），定向查询，供 update 重名校验。 */
+    boolean existsSiblingName(Long parentId, String name, Long excludeId);
+
+    /** 局部更新类目（Consumer 差异字段；防环/重名由 Cmd 层校验后传入）。 */
     void update(Long id, Consumer<Category> consumer);
 }

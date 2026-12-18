@@ -57,6 +57,11 @@ public class CategoryDomainFacadeImpl implements CategoryDomainFacade {
     }
 
     @Override
+    public boolean existsSiblingName(Long parentId, String name, Long excludeId) {
+        return categoryRepository.existsSiblingName(parentId, name, excludeId);
+    }
+
+    @Override
     public void update(Long id, Consumer<Category> consumer) {
         Category category = getById(id);
         consumer.accept(category);

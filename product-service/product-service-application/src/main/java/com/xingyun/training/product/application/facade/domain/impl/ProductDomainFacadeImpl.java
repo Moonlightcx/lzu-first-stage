@@ -10,6 +10,7 @@ import com.xingyun.training.product.domain.aggregate.product.root.Product;
 import com.xingyun.training.product.domain.aggregate.product.repository.ProductRepository;
 import com.xingyun.training.product.domain.aggregate.product.repository.SkuRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,7 @@ public class ProductDomainFacadeImpl implements ProductDomainFacade {
     }
 
     @Override
+    @Transactional
     public Product create(Product product) {
         productRepository.save(product);
         if (product.getSkus() != null) {
