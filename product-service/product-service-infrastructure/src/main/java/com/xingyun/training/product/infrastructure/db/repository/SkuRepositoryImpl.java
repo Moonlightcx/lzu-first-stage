@@ -1,5 +1,6 @@
 package com.xingyun.training.product.infrastructure.db.repository;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.xingyun.training.product.common.exception.BizException;
 import com.xingyun.training.product.common.exception.ProductServiceErrorCode;
@@ -10,6 +11,7 @@ import com.xingyun.training.product.infrastructure.db.entity.SkuPO;
 import com.xingyun.training.product.infrastructure.db.mapper.SkuMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -30,6 +32,23 @@ public class SkuRepositoryImpl implements SkuRepository {
     @Override
     public Optional<Sku> findById(Long id) {
         return Optional.ofNullable(skuMapper.selectById(id)).map(SkuPOConverter.INSTANCE::toDomain);
+    }
+
+    @Override
+    public List<Sku> listByProductId(Long productId) {
+        return skuMapper.selectList(new LambdaQueryWrapper<SkuPO>()
+                        .eq(SkuPO::getProductId, productId))
+                .stream().map(SkuPOConverter.INSTANCE::toDomain).toList();
+    }
+
+    @Override
+    public List<Sku> listByProductIds(List<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return List.of();
+        }
+        return skuMapper.selectList(new LambdaQueryWrapper<SkuPO>()
+                        .in(SkuPO::getProductId, productIds))
+                .stream().map(SkuPOConverter.INSTANCE::toDomain).toList();
     }
 
     @Override

@@ -42,6 +42,17 @@ public class AttributeTemplateRepositoryImpl implements AttributeTemplateReposit
     }
 
     @Override
+    public boolean existsByName(Long categoryId, String name, Long excludeId) {
+        LambdaQueryWrapper<AttributeTemplatePO> wrapper = new LambdaQueryWrapper<AttributeTemplatePO>()
+                .eq(AttributeTemplatePO::getCategoryId, categoryId)
+                .eq(AttributeTemplatePO::getName, name);
+        if (excludeId != null) {
+            wrapper.ne(AttributeTemplatePO::getId, excludeId);
+        }
+        return attributeTemplateMapper.selectCount(wrapper) > 0;
+    }
+
+    @Override
     public AttributeTemplate save(AttributeTemplate template) {
         AttributeTemplatePO po = AttributeTemplatePOConverter.INSTANCE.toPO(template);
         if (po == null || po.getId() != null) {

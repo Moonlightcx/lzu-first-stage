@@ -37,13 +37,16 @@ public class ProductRepositoryImpl implements ProductRepository {
     }
 
     @Override
-    public PageResult<Product> page(int page, int size, String keyword, ProductStatus status) {
+    public PageResult<Product> page(int page, int size, String keyword, ProductStatus status, Long categoryId) {
         LambdaQueryWrapper<ProductPO> wrapper = new LambdaQueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
             wrapper.like(ProductPO::getName, keyword);
         }
         if (status != null) {
             wrapper.eq(ProductPO::getStatus, status.name());
+        }
+        if (categoryId != null) {
+            wrapper.eq(ProductPO::getCategoryId, categoryId);
         }
         wrapper.orderByDesc(ProductPO::getId);
         Page<ProductPO> result = productMapper.selectPage(new Page<>(page, size), wrapper);
