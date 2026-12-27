@@ -1,7 +1,8 @@
-package com.xingyun.training.pay.domain.model.order;
+package com.xingyun.training.pay.domain.aggregate.order.root;
 
-import com.xingyun.training.pay.common.model.OrderStatus;
-import com.xingyun.training.pay.domain.model.BaseEntity;
+import com.xingyun.training.pay.common.enums.order.OrderStatus;
+import com.xingyun.training.pay.domain.aggregate.BaseEntity;
+import com.xingyun.training.pay.domain.aggregate.order.entity.OrderItem;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

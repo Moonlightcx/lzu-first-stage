@@ -1,6 +1,7 @@
-package com.xingyun.training.pay.domain.model.order;
+package com.xingyun.training.pay.domain.aggregate.order;
 
-import com.xingyun.training.pay.common.model.OrderStatus;
+import com.xingyun.training.pay.common.enums.order.OrderStatus;
+import com.xingyun.training.pay.domain.aggregate.order.root.Order;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

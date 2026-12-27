@@ -1,8 +1,8 @@
-package com.xingyun.training.pay.domain.repository;
+package com.xingyun.training.pay.domain.aggregate.order.repository;
 
-import com.xingyun.training.pay.common.api.PageResult;
-import com.xingyun.training.pay.common.model.OrderStatus;
-import com.xingyun.training.pay.domain.model.order.Order;
+import com.xingyun.training.pay.common.domain.dto.PageResult;
+import com.xingyun.training.pay.common.enums.order.OrderStatus;
+import com.xingyun.training.pay.domain.aggregate.order.root.Order;
 
 import java.util.Optional;
 

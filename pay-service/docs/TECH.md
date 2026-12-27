@@ -131,7 +131,7 @@ stateDiagram-v2
 
 - 订单仅允许 `CREATED → PAID`、`CREATED → CANCELLED`；`PAID` / `CANCELLED` 为终态，禁止反向或二次流转。
 - 支付仅允许 `INIT → SUCCESS`、`INIT → FAILED`；`FAILED` 禁止逆转为 `SUCCESS`。
-- 非法流转一律由静态 `OrderDomainService` / `PaymentDomainService` 抛 `BizException(ErrorCode.INVALID_STATUS=5104)`，映射 HTTP 409。
+- 非法流转一律由静态 `OrderDomainService` / `PaymentDomainService` 抛 `BizException(PayServiceErrorCode.INVALID_STATUS=5104)`，映射 HTTP 409。
 - `PaymentStatus.FAILED` 本期仅预留枚举、不实际触达（接口全集无 mock-fail）；`mock-success` 遇 `FAILED` 抛 `INVALID_STATUS(5104)`→409。
 
 ---
@@ -335,7 +335,7 @@ sequenceDiagram
 - 调用链：`OrderCmdFacadeImpl → OrderDomainFacade → UserAbility/ProductAbility → infrastructure-port(UserProxy/ProductProxy) → OpenFeign(带 RequestInterceptor 透传 Authorization) → user-service(GET /api/buyers/{buyerId}) / product-service(GET /internal/skus/{skuId}、POST /internal/skus/{skuId}/deduct、POST /internal/skus/{skuId}/restore)`。
 - `infrastructure-port` 定义 `FeignAuthInterceptor implements RequestInterceptor`，从 `RequestContextHolder` 读当前 `Authorization`，非空写入下游请求头；不透传会导致上游 401。
 - **买家身份与越权**：`buyerId = token userId`（`role=BUYER` 时 `userId` 即买家表 id），下单/查询入口必须校验 `role==BUYER`（非 BUYER 抛 `FORBIDDEN(403)`）；订单详情/取消必须校验订单 `buyerId == 当前 userId`，越权抛 403/404。
-- **下游错误翻译**：OpenFeign 对下游非 2xx 抛 `FeignException`，pay 在 `UserAbilityImpl`/`ProductAbilityImpl`（或统一 `ErrorDecoder`）**按 HTTP 状态码**翻译为 pay 自身 `ErrorCode`，不解析、不修改下游业务数字码（见 §9 总表）。
+- **下游错误翻译**：OpenFeign 对下游非 2xx 抛 `FeignException`，pay 在 `UserAbilityImpl`/`ProductAbilityImpl`（或统一 `ErrorDecoder`）**按 HTTP 状态码**翻译为 pay 自身 `PayServiceErrorCode`，不解析、不修改下游业务数字码（见 §9 总表）。
 - **上游契约依赖（product 侧已实现并验证通过）**：① `getSku` 的 `SkuResponse` 新增 `productName` 字段（供快照拼接）；② 新增内部接口 `restore`（回补/补库存）。二者均已由用户拍板，product 侧已落地（product 自身 TECH/PRD 文档待补）。
 
 ### 8.5 已拍板决策速览（详见 [AIGENTS1.md](./AIGENTS1.md) §3 与三服务联调方案 §6）
@@ -360,7 +360,7 @@ sequenceDiagram
 
 ## 9. 错误码
 
-错误码统一收口在 `common/api/ErrorCode`（与骨架一致，**保持不变**）：
+错误码统一收口在 `common/exception/PayServiceErrorCode`（与骨架一致，**保持不变**）：
 
 | 枚举常量 | code | 说明 |
 |---|---|---|
@@ -379,7 +379,7 @@ sequenceDiagram
 
 业务码 → HTTP 状态映射（由 `GlobalExceptionHandler` 统一转换，与骨架一致）：
 
-| HTTP | 对应 ErrorCode |
+| HTTP | 对应 PayServiceErrorCode |
 |---|---|
 | 400 | PARAM_ERROR(400)、`MethodArgumentNotValidException` |
 | 401 | `TokenInterceptor` 直接拦截（无 Bearer Token 或 JWT 过期） |
@@ -408,7 +408,7 @@ sequenceDiagram
 |---|---|---|
 | 0 枚举/工具 | `OrderStatus`/`PaymentStatus` 的 `from(...)` 正常/非法值 | 纯 JUnit 5，非法值抛精确 `BizException` |
 | 1 Converter | `Domain ↔ PO`、`Domain → DTO/Response` | 纯 JUnit 5 直接调 `INSTANCE`，严禁 Mock，目标 100% |
-| 2 DomainService | 计价、快照、状态校验、幂等键 | 纯 JUnit 5 `assertThrows` 精确断言 ErrorCode |
+| 2 DomainService | 计价、快照、状态校验、幂等键 | 纯 JUnit 5 `assertThrows` 精确断言 PayServiceErrorCode |
 | 3 Repository/编排 | `Consumer` 局部更新、分支流向与副作用阻断 | JUnit 5 + Mockito（不启 Spring），`verify(...)` / `verify(..., never())` |
 | 4 集成 | Bean 装配、多表 `@Transactional` 回滚、唯一索引 409、Token 拦截 | `@SpringBootTest` + H2，严禁 Mock 数据库 |
 
@@ -455,11 +455,11 @@ sequenceDiagram
 ```text
 pay-service
 ├── pay-service-client           client/facade(OrderFacade、PaymentFacade) + client/request + client/response
-├── pay-service-common           common/api(ApiResponse、PageResult、ErrorCode)、common/model(OrderStatus、PaymentStatus、LoginUser)、common/exception(BizException)
-├── pay-service-domain           model/order(Order、OrderItem)、model/payment(Payment)、valueobject(BuyerInfo、SkuInfo)、repository(OrderRepository、PaymentRepository)、ability/user、ability/product、service(静态 DomainService)
+├── pay-service-common           common/domain/response(ApiResponse)、common/model(LoginUser)、common/domain/dto(PageResult)、common/domain/constants(PageConstants)、common/enums/order(OrderStatus)、common/enums/payment(PaymentStatus)、common/exception(PayServiceErrorCode、BizException)
+├── pay-service-domain           aggregate/order/{root(Order)、entity(OrderItem)、valueobject(BuyerInfo、SkuInfo)、repository(OrderRepository)}、aggregate/payment/{root(Payment)、repository(PaymentRepository)}、ability/{user、product}、service(TokenService、静态 DomainService)
 ├── pay-service-application      controller、facade/{cmd,query,domain,impl}、converter、ability(AbilityProvider)、security(TokenInterceptor、UserContext)、config(GlobalExceptionHandler、WebMvcConfig)
-├── pay-service-infrastructure   db/{entity(PO)、mapper、converter(POConverter)、repository(RepositoryImpl)}、config
-├── pay-service-infrastructure-port  ability/user(UserAbilityImpl)、ability/product(ProductAbilityImpl)、rpc(UserProxy、ProductProxy、Feign RequestInterceptor)
+├── pay-service-infrastructure   db/{entity(PO)、mapper、converter(POConverter)、repository(RepositoryImpl)}、security(JwtTokenService)、config
+├── pay-service-infrastructure-port  ability/{user(UserAbilityImpl)、product(ProductAbilityImpl)}、rpc(UserProxy、ProductProxy、Feign RequestInterceptor)
 └── pay-service-server           启动类 + application*.yml + schema.sql
 ```
 
@@ -467,7 +467,7 @@ pay-service
 
 ## 14. 第三周作业边界（11 步标准开发顺序）
 
-已给（骨架，保持不变）：7 个 Maven 子模块、8083 端口、`schema.sql` 3 张表、`ErrorCode(5001/5101–5104)`、`OrderStatus`/`PaymentStatus`、`OrderFacade`(4)/`PaymentFacade`(3) 与 Request/Response、`Order`/`OrderItem`/`Payment`、`OrderRepository`/`PaymentRepository`、`UserAbility`/`ProductAbility`、`BuyerInfo`/`SkuInfo`、`TokenInterceptor`/`UserContext`/`GlobalExceptionHandler`/`WebMvcConfig`、`JwtTokenService`。
+已给（骨架，保持不变）：7 个 Maven 子模块、8083 端口、`schema.sql` 3 张表、`PayServiceErrorCode(5001/5101–5104)`、`OrderStatus`/`PaymentStatus`、`OrderFacade`(4)/`PaymentFacade`(3) 与 Request/Response、`Order`/`OrderItem`/`Payment`、`OrderRepository`/`PaymentRepository`、`UserAbility`/`ProductAbility`、`BuyerInfo`/`SkuInfo`、`TokenInterceptor`/`UserContext`/`GlobalExceptionHandler`/`WebMvcConfig`、`TokenService`/`JwtTokenService`。
 
 待补（严格按 11 步「先定义、后实现」）：
 

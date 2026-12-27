@@ -1,6 +1,6 @@
-package com.xingyun.training.pay.domain.model.order;
+package com.xingyun.training.pay.domain.aggregate.order.entity;
 
-import com.xingyun.training.pay.domain.model.BaseEntity;
+import com.xingyun.training.pay.domain.aggregate.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

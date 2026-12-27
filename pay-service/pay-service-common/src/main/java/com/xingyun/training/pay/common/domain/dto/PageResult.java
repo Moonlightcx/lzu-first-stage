@@ -1,4 +1,4 @@
-package com.xingyun.training.pay.common.api;
+package com.xingyun.training.pay.common.domain.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

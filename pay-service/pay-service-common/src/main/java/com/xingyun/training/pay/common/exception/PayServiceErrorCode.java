@@ -1,4 +1,4 @@
-package com.xingyun.training.pay.common.api;
+package com.xingyun.training.pay.common.exception;
 
 /**
  * <p> @description 错误码。
@@ -6,7 +6,7 @@ package com.xingyun.training.pay.common.api;
  * @author : 训练项目组
  * @date : 2026-11-28
  **/
-public enum ErrorCode {
+public enum PayServiceErrorCode {
     SUCCESS(0, "成功"),
     PARAM_ERROR(400, "参数错误"),
     UNAUTHORIZED(401, "未登录或登录已过期"),
@@ -22,7 +22,7 @@ public enum ErrorCode {
 
     private final int code;
     private final String message;
-    ErrorCode(int code, String message) { this.code = code; this.message = message; }
+    PayServiceErrorCode(int code, String message) { this.code = code; this.message = message; }
     public int getCode() { return code; }
     public String getMessage() { return message; }
 }

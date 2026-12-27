@@ -1,4 +1,4 @@
-package com.xingyun.training.pay.domain.valueobject;
+package com.xingyun.training.pay.domain.aggregate.order.valueobject;
 
 import lombok.Data;
 
