@@ -78,14 +78,14 @@ class OrderQueryFacadeImplTest {
         order.setOrderNo("O001");
         order.setBuyerId(100L);
         order.setStatus(OrderStatus.CREATED);
-        PageResult<Order> result = PageResult.of(List.of(order), 1L, 1, 10);
-        when(orderRepository.page(eq(100L), eq(1), eq(10), eq(OrderStatus.CREATED))).thenReturn(result);
+        PageResult<Order> result = PageResult.of(List.of(order), 1L, 1, 100);
+        when(orderRepository.page(eq(100L), eq(1), eq(100), eq(OrderStatus.CREATED))).thenReturn(result);
 
         PageResult<OrderResponse> page = facade.page(1, 999, "CREATED");
 
-        assertEquals(10, page.getSize());
+        assertEquals(100, page.getSize());
         assertEquals(1, page.getList().size());
         assertEquals("O001", page.getList().get(0).getOrderNo());
-        verify(orderRepository).page(100L, 1, 10, OrderStatus.CREATED);
+        verify(orderRepository).page(100L, 1, 100, OrderStatus.CREATED);
     }
 }
