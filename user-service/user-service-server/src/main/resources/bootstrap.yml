@@ -5,4 +5,4 @@ spring:
   application:
     name: user-service
   profiles:
-    default: test-lz
+    default: local
