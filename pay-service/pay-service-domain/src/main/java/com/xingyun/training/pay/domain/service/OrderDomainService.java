@@ -1,5 +1,8 @@
 package com.xingyun.training.pay.domain.service;
 
+import com.xingyun.training.pay.common.enums.order.OrderStatus;
+import com.xingyun.training.pay.common.exception.BizException;
+import com.xingyun.training.pay.common.exception.PayServiceErrorCode;
 import com.xingyun.training.pay.domain.aggregate.order.entity.OrderItem;
 import com.xingyun.training.pay.domain.aggregate.order.root.Order;
 
@@ -17,18 +20,26 @@ public final class OrderDomainService {
     }
 
     public static long calcItemAmount(long price, int quantity) {
-        return 0L;
+        return price * quantity;
     }
 
     public static long calcOrderAmount(List<OrderItem> items) {
-        return 0L;
+        long total = 0L;
+        for (OrderItem item : items) {
+            total += item.getAmount();
+        }
+        return total;
     }
 
     public static void assertCanPay(Order order) {
-        throw new UnsupportedOperationException("TODO: 会话4 实现");
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new BizException(PayServiceErrorCode.INVALID_STATUS);
+        }
     }
 
     public static void assertCanCancel(Order order) {
-        throw new UnsupportedOperationException("TODO: 会话4 实现");
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new BizException(PayServiceErrorCode.INVALID_STATUS);
+        }
     }
 }

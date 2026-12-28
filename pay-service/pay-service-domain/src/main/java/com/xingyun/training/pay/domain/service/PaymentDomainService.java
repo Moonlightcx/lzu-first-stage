@@ -1,5 +1,8 @@
 package com.xingyun.training.pay.domain.service;
 
+import com.xingyun.training.pay.common.enums.payment.PaymentStatus;
+import com.xingyun.training.pay.common.exception.BizException;
+import com.xingyun.training.pay.common.exception.PayServiceErrorCode;
 import com.xingyun.training.pay.domain.aggregate.payment.root.Payment;
 
 /**
@@ -14,10 +17,15 @@ public final class PaymentDomainService {
     }
 
     public static void assertCanMockSuccess(Payment payment) {
-        throw new UnsupportedOperationException("TODO: 会话4 实现");
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            return;
+        }
+        if (payment.getStatus() != PaymentStatus.INIT) {
+            throw new BizException(PayServiceErrorCode.INVALID_STATUS);
+        }
     }
 
     public static String buildIdempotentKey(String orderNo) {
-        return "";
+        return orderNo;
     }
 }
