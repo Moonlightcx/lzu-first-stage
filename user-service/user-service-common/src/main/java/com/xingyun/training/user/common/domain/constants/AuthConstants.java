@@ -32,6 +32,10 @@ public final class AuthConstants {
     public static final String OPENAPI_BEARER_SCHEME = "bearer";
     /** OpenAPI Bearer 令牌格式 */
     public static final String OPENAPI_BEARER_FORMAT = "JWT";
+    /** 链路追踪请求/响应头 */
+    public static final String TRACE_ID_HEADER = "X-Trace-Id";
+    /** SLF4J MDC 链路追踪键 */
+    public static final String MDC_TRACE_ID_KEY = "traceId";
 
     private AuthConstants() {
     }
