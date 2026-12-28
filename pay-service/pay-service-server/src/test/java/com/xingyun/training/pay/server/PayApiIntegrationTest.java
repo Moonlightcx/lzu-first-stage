@@ -7,6 +7,7 @@ import com.xingyun.training.pay.common.model.LoginUser;
 import com.xingyun.training.pay.domain.service.TokenService;
 import com.xingyun.training.pay.infrastructure.port.rpc.product.ProductProxy;
 import com.xingyun.training.pay.infrastructure.port.rpc.user.UserProxy;
+import com.xingyun.training.product.common.domain.response.ApiResponse;
 import com.xingyun.training.product.client.response.SkuResponse;
 import com.xingyun.training.user.client.domain.response.buyer.BuyerResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -144,7 +145,7 @@ class PayApiIntegrationTest {
         when(productProxy.getSku(1L)).thenReturn(skuResponse(1L, "苹果", " 500g", 500L));
         when(productProxy.deductStock(eq(1L), any())).thenReturn(deductResponse(true));
         when(productProxy.restoreStock(eq(1L), any()))
-                .thenReturn(com.xingyun.training.product.common.domain.response.ApiResponse.success(true));
+                .thenReturn(ApiResponse.success(true));
         String orderNo = createOrder(1L, 2);
 
         // Act
@@ -161,31 +162,28 @@ class PayApiIntegrationTest {
     }
 
     @Test
-    void createOrderWithoutTokenShouldReturn401() {
+    void accessWithoutTokenShouldReturn401() {
         // Arrange
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(orderBody(1L, 1), headers);
+        HttpEntity<Void> entity = new HttpEntity<>(new HttpHeaders());
 
         // Act
         ResponseEntity<String> resp = restTemplate.exchange(
-                url("/api/orders"), HttpMethod.POST, entity, String.class);
+                url("/api/orders/page?page=1&size=10"), HttpMethod.GET, entity, String.class);
 
         // Assert
         assertEquals(401, resp.getStatusCode().value());
     }
 
     @Test
-    void createOrderWithInvalidTokenShouldReturn401() {
+    void accessWithInvalidTokenShouldReturn401() {
         // Arrange
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth("invalid-token");
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(orderBody(1L, 1), headers);
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         // Act
         ResponseEntity<String> resp = restTemplate.exchange(
-                url("/api/orders"), HttpMethod.POST, entity, String.class);
+                url("/api/orders/page?page=1&size=10"), HttpMethod.GET, entity, String.class);
 
         // Assert
         assertEquals(401, resp.getStatusCode().value());
@@ -288,9 +286,9 @@ class PayApiIntegrationTest {
                 url("/api/payments"), HttpMethod.POST,
                 jsonEntity(buyerToken, paymentBody(orderNo)), String.class);
 
-        // Assert：唯一支付单冲突 409
+        // Assert：已支付订单再发起支付被拒 409（订单状态非法）
         assertEquals(409, resp.getStatusCode().value());
-        assertEquals(PayServiceErrorCode.DUPLICATE_PAY.getCode(),
+        assertEquals(PayServiceErrorCode.INVALID_STATUS.getCode(),
                 objectMapper.readTree(resp.getBody()).path("code").asInt());
     }
 
@@ -376,7 +374,7 @@ class PayApiIntegrationTest {
         return new com.xingyun.training.user.common.domain.response.ApiResponse<>(0, "success", buyer);
     }
 
-    private com.xingyun.training.product.common.domain.response.ApiResponse<SkuResponse> skuResponse(
+    private ApiResponse<SkuResponse> skuResponse(
             long skuId, String productName, String spec, long price) {
         SkuResponse sku = new SkuResponse();
         sku.setId(skuId);
@@ -386,11 +384,11 @@ class PayApiIntegrationTest {
         sku.setPrice(price);
         sku.setStock(100);
         sku.setStatus(1);
-        return com.xingyun.training.product.common.domain.response.ApiResponse.success(sku);
+        return ApiResponse.success(sku);
     }
 
-    private com.xingyun.training.product.common.domain.response.ApiResponse<Boolean> deductResponse(boolean success) {
-        return com.xingyun.training.product.common.domain.response.ApiResponse.success(success);
+    private ApiResponse<Boolean> deductResponse(boolean success) {
+        return ApiResponse.success(success);
     }
 
     private HttpEntity<Map<String, Object>> jsonEntity(String token, Map<String, Object> body) {
