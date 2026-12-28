@@ -13,6 +13,7 @@ public class SkuInfo {
     private Long skuId;
     private Long productId;
     private String productName;
+    private String spec;
     private Long price;
     private Integer stock;
     private Integer status;

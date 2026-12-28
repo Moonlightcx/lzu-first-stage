@@ -1,5 +1,6 @@
 package com.xingyun.training.pay.domain.aggregate.payment.repository;
 
+import com.xingyun.training.pay.common.enums.payment.PaymentStatus;
 import com.xingyun.training.pay.domain.aggregate.payment.root.Payment;
 
 import java.util.Optional;
@@ -12,6 +13,10 @@ import java.util.Optional;
  **/
 public interface PaymentRepository {
     Optional<Payment> findByPaymentNo(String paymentNo);
+
     Optional<Payment> findByOrderNo(String orderNo);
+
     Payment save(Payment payment);
+
+    boolean updateStatus(String paymentNo, PaymentStatus from, PaymentStatus to);
 }

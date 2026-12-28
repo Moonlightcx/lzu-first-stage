@@ -13,6 +13,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class OrderItem extends BaseEntity {
+    private String orderNo;
     private Long skuId;
     private String productName;
     private Long price;

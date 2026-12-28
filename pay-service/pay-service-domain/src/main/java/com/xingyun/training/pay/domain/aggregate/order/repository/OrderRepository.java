@@ -14,7 +14,10 @@ import java.util.Optional;
  **/
 public interface OrderRepository {
     Optional<Order> findByOrderNo(String orderNo);
+
     PageResult<Order> page(Long buyerId, int page, int size, OrderStatus status);
+
     Order save(Order order);
-    void updateStatus(String orderNo, OrderStatus status);
+
+    boolean updateStatus(String orderNo, OrderStatus from, OrderStatus to);
 }

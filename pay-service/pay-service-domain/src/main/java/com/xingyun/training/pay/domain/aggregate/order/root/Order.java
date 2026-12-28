@@ -6,6 +6,7 @@ import com.xingyun.training.pay.domain.aggregate.order.entity.OrderItem;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,13 +22,5 @@ public class Order extends BaseEntity {
     private Long buyerId;
     private OrderStatus status;
     private Long amount;
-    private List<OrderItem> items;
-
-    public void markPaid() {
-        this.status = OrderStatus.PAID;
-    }
-
-    public void cancel() {
-        this.status = OrderStatus.CANCELLED;
-    }
+    private List<OrderItem> items = new ArrayList<>();
 }
