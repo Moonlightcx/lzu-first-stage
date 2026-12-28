@@ -95,6 +95,7 @@ public class OrderRepositoryImpl implements OrderRepository {
         order.setUpdatedAt(po.getUpdatedAt());
         order.setVersion(po.getVersion());
         for (OrderItem item : order.getItems()) {
+            item.setOrderNo(order.getOrderNo());
             OrderItemPO itemPO = OrderItemPOConverter.INSTANCE.toPO(item);
             if (itemPO == null || itemPO.getId() != null) {
                 throw new BizException(PayServiceErrorCode.PARAM_ERROR);

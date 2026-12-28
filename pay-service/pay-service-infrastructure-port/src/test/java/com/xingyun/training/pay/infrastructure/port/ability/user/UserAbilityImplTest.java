@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -51,7 +52,7 @@ class UserAbilityImplTest {
 
     @Test
     void getBuyer_shouldTranslate404ToNotFound() {
-        when(userProxy.detail(100L)).thenThrow(feignException(404));
+        doThrow(feignException(404)).when(userProxy).detail(100L);
 
         BizException ex = assertThrows(BizException.class, () -> userAbility.getBuyer(100L));
 
@@ -61,7 +62,7 @@ class UserAbilityImplTest {
 
     @Test
     void getBuyer_shouldTranslate403ToForbidden() {
-        when(userProxy.detail(100L)).thenThrow(feignException(403));
+        doThrow(feignException(403)).when(userProxy).detail(100L);
 
         BizException ex = assertThrows(BizException.class, () -> userAbility.getBuyer(100L));
 
@@ -70,7 +71,7 @@ class UserAbilityImplTest {
 
     @Test
     void getBuyer_shouldTranslate401ToUnauthorized() {
-        when(userProxy.detail(100L)).thenThrow(feignException(401));
+        doThrow(feignException(401)).when(userProxy).detail(100L);
 
         BizException ex = assertThrows(BizException.class, () -> userAbility.getBuyer(100L));
 
@@ -79,7 +80,7 @@ class UserAbilityImplTest {
 
     @Test
     void getBuyer_shouldTranslateOtherToInternalError() {
-        when(userProxy.detail(100L)).thenThrow(feignException(502));
+        doThrow(feignException(502)).when(userProxy).detail(100L);
 
         BizException ex = assertThrows(BizException.class, () -> userAbility.getBuyer(100L));
 

@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -62,7 +63,7 @@ class ProductAbilityImplTest {
 
     @Test
     void getSku_shouldTranslate404ToNotFound() {
-        when(productProxy.getSku(300L)).thenThrow(feignException(404));
+        doThrow(feignException(404)).when(productProxy).getSku(300L);
 
         BizException ex = assertThrows(BizException.class, () -> productAbility.getSku(300L));
 
@@ -71,7 +72,7 @@ class ProductAbilityImplTest {
 
     @Test
     void getSku_shouldTranslateOtherToInternalError() {
-        when(productProxy.getSku(300L)).thenThrow(feignException(502));
+        doThrow(feignException(502)).when(productProxy).getSku(300L);
 
         BizException ex = assertThrows(BizException.class, () -> productAbility.getSku(300L));
 
@@ -101,8 +102,7 @@ class ProductAbilityImplTest {
 
     @Test
     void deductStock_shouldThrowStockNotEnoughOn409() {
-        when(productProxy.deductStock(anyLong(), any(StockDeductRequest.class)))
-                .thenThrow(feignException(409));
+        doThrow(feignException(409)).when(productProxy).deductStock(anyLong(), any(StockDeductRequest.class));
 
         BizException ex = assertThrows(BizException.class,
                 () -> productAbility.deductStock(300L, 2, "O001"));
