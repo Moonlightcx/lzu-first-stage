@@ -4,6 +4,7 @@ import com.xingyun.training.pay.application.facade.domain.PaymentDomainFacade;
 import com.xingyun.training.pay.common.enums.payment.PaymentStatus;
 import com.xingyun.training.pay.common.exception.BizException;
 import com.xingyun.training.pay.common.exception.PayServiceErrorCode;
+import com.xingyun.training.pay.common.util.BizNoGenerator;
 import com.xingyun.training.pay.domain.aggregate.payment.repository.PaymentRepository;
 import com.xingyun.training.pay.domain.aggregate.payment.root.Payment;
 import com.xingyun.training.pay.domain.service.PaymentDomainService;
@@ -39,6 +40,7 @@ public class PaymentDomainFacadeImpl implements PaymentDomainFacade {
             }
         }
         Payment payment = new Payment();
+        payment.setPaymentNo(BizNoGenerator.paymentNo());
         payment.setOrderNo(orderNo);
         payment.setAmount(amount);
         payment.setStatus(PaymentStatus.INIT);
