@@ -1,4 +1,4 @@
-# 【技术方案】第一阶段训练 商品服务 V1.2
+# 【技术方案】第一阶段训练 商品服务 V1.3
 
 ## 文档变更日志
 
@@ -7,6 +7,7 @@
 | 2026-11-28 | 1.0.0 | 训练项目组 | 初始化 |
 | 2026-12-15 | 1.1.0 | 学员 | S1 需求评审：补类目防成环、条件更新防超卖、跨服务卖家校验、商品发布时序图 |
 | 2026-12-25 | 1.2.0 | 学员 | 三服务联调对齐：新增 restore 接口、SkuResponse.productName、sku_deduct_record 表、/internal/** 鉴权、4203 错误码；修复 deduct 卖家鉴权（详见 §15） |
+| 2026-12-30 | 1.3.0 | 学员 | 修复下架商品仍可下单/扣减：内部 getSku 返回可售状态（product.status=ON 且 sku.status=1 才为 1），扣减库存同样校验可售状态，下架/草稿不可售不可扣减 |
 
 
 ## 1. 术语
@@ -78,6 +79,8 @@ flowchart TD
 - AttributeTemplate.skuDimension：1 规格维度、0 非规格；requiredFlag：1 必填、0 非必填。
 - Product.status：DRAFT 草稿 / ON 已上架 / OFF 已下架。
 - Sku.status：1 启用、0 禁用。
+- 内部 getSku 返回的 SkuResponse.status 为「可售状态」：仅当所属商品 status=ON 且 SKU status=1 时为 1，否则为 0（商品下架/草稿或 SKU 禁用均不可售），交易侧据此拒绝下单。
+- 内部 deductStock 扣减库存同样校验可售状态：商品下架/草稿或 SKU 禁用时直接 SKU_NOT_FOUND(4201)，不扣减。
 
 ## 5. 表结构
 
