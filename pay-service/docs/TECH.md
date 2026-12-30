@@ -212,7 +212,7 @@ sequenceDiagram
         U-->>CF: 抛 FeignException（下游 404/403）
         CF-->>B: 按 HTTP 翻译 404/403（未扣库存，无脏数据）
     else 买家启用
-        loop 每个 item（deductRequestId = orderNo，全单复用）
+        loop 每个 item（deductRequestId = orderNo-skuId，逐 SKU 唯一）
             CF->>P: getSku(skuId)（校验在架 + 服务端计价 + 组装快照 productName+spec）
             CF->>P: deductStock(skuId, qty, deductRequestId)（条件更新；失败按 HTTP 翻译）
         end
@@ -334,7 +334,7 @@ sequenceDiagram
 
 - **为什么本地 `@Transactional` 回滚不了远程扣库存**：`@Transactional` 只绑定本地数据源 `mall_trade`；`ProductProxy.deductStock` 经 HTTP 返回成功时，`product-service` 的 `mall_product` 事务已 COMMIT，本地回滚对远端无效。
 - **扣库存为抛异常语义**：product `deductStock` 条件更新影响行数为 0 时抛 `4202 STOCK_NOT_ENOUGH`、SKU 不存在抛 `4201 SKU_NOT_FOUND`；pay 侧按下游 HTTP 状态码翻译（404→`NOT_FOUND`、409→`STOCK_NOT_ENOUGH(5102)`），见 §8.4 / §9。
-- **处理方案（先扣后落 + 逐 SKU 回补）**：先扣库存再落单；`try { orderDomainFacade.createOrder(order); } catch (Exception e)` 捕获落单异常，立即调用 `ProductProxy.restore(skuId, qty)` 回补库存（补偿也失败则打 `ERROR` 告警日志并向上抛异常，绝不静默吞掉）。多 SKU 逐 SKU 扣减，任一扣减失败即回补「已成功扣减」的 SKU。
+- **处理方案（先扣后落 + 逐 SKU 回补）**：先扣库存再落单；`try { orderDomainFacade.createOrder(order); } catch (Exception e)` 捕获落单异常，立即调用 `ProductProxy.restore(skuId, qty)` 回补库存（补偿也失败则打 `ERROR` 告警日志并向上抛异常，绝不静默吞掉）。多 SKU 逐 SKU 扣减，任一扣减失败即回补「已成功扣减」的 SKU。`deductRequestId = orderNo-skuId`（逐 SKU 唯一），不得全单复用 orderNo，否则命中 product `uk_deduct_request_id` 唯一索引。
 - **回补接口**：product 新增内部接口 `POST /internal/skus/{skuId}/restore`（条件更新 `stock = stock + qty`，兼卖家手动补库存），请求体加可选 `deductRequestId` 做轻量幂等（product 侧扣减记录表 `status: DEDUCTED→RESTORED`，防补偿重试多加库存）；这是 pay 补偿的落点，product 侧已实现并经审查验证通过（product 自身 TECH/PRD 文档待补）。
 
 ### 8.4 跨服务调用与 Feign Token 透传

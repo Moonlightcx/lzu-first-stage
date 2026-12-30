@@ -80,8 +80,9 @@ class OrderCmdFacadeImplTest {
         verify(orderDomainFacade).createOrder(captor.capture());
         assertNotNull(captor.getValue().getOrderNo());
         assertEquals(100L, captor.getValue().getBuyerId());
-        verify(productAbility).deductStock(eq(1L), eq(2), anyString());
-        verify(productAbility).deductStock(eq(2L), eq(3), anyString());
+        String orderNo = captor.getValue().getOrderNo();
+        verify(productAbility).deductStock(eq(1L), eq(2), eq(orderNo + "-1"));
+        verify(productAbility).deductStock(eq(2L), eq(3), eq(orderNo + "-2"));
     }
 
     @Test
@@ -162,7 +163,7 @@ class OrderCmdFacadeImplTest {
         facade.cancel("O001");
 
         verify(orderDomainFacade).cancel("O001");
-        verify(productAbility).restoreStock(eq(1L), eq(2), eq("O001"));
+        verify(productAbility).restoreStock(eq(1L), eq(2), eq("O001-1"));
     }
 
     @Test

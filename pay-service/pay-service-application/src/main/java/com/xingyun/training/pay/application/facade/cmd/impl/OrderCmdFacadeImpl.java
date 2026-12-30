@@ -86,7 +86,7 @@ public class OrderCmdFacadeImpl implements OrderCmdFacade {
         assertOwner(order);
         orderDomainFacade.cancel(orderNo);
         for (OrderItem item : order.getItems()) {
-            productAbility.restoreStock(item.getSkuId(), item.getQuantity(), orderNo);
+            productAbility.restoreStock(item.getSkuId(), item.getQuantity(), deductRequestId(orderNo, item.getSkuId()));
         }
     }
 
@@ -121,7 +121,7 @@ public class OrderCmdFacadeImpl implements OrderCmdFacade {
         List<OrderItem> deductedItems = new ArrayList<>();
         for (OrderItem item : items) {
             try {
-                productAbility.deductStock(item.getSkuId(), item.getQuantity(), orderNo);
+                productAbility.deductStock(item.getSkuId(), item.getQuantity(), deductRequestId(orderNo, item.getSkuId()));
                 deductedItems.add(item);
             } catch (BizException e) {
                 restoreStockQuietly(orderNo, deductedItems);
@@ -134,7 +134,7 @@ public class OrderCmdFacadeImpl implements OrderCmdFacade {
     private void restoreStockQuietly(String orderNo, List<OrderItem> deductedItems) {
         for (OrderItem item : deductedItems) {
             try {
-                productAbility.restoreStock(item.getSkuId(), item.getQuantity(), orderNo);
+                productAbility.restoreStock(item.getSkuId(), item.getQuantity(), deductRequestId(orderNo, item.getSkuId()));
             } catch (RuntimeException e) {
                 log.error("回补库存失败，skuId={}，quantity={}，orderNo={}", item.getSkuId(), item.getQuantity(), orderNo, e);
             }
@@ -146,5 +146,9 @@ public class OrderCmdFacadeImpl implements OrderCmdFacade {
         if (order.getBuyerId() == null || !order.getBuyerId().equals(loginUser.getUserId())) {
             throw new BizException(PayServiceErrorCode.FORBIDDEN);
         }
+    }
+
+    private static String deductRequestId(String orderNo, Long skuId) {
+        return orderNo + "-" + skuId;
     }
 }
