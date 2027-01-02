@@ -15,6 +15,7 @@ import com.xingyun.training.user.common.exception.BizException;
 import com.xingyun.training.user.domain.aggregate.account.root.Account;
 import com.xingyun.training.user.domain.aggregate.account.valueobject.UserContext;
 import com.xingyun.training.user.domain.aggregate.buyer.root.Buyer;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +27,7 @@ import java.util.Objects;
  * @author : 训练项目组
  * @date : 2026-11-28
  **/
+@Slf4j
 @Service
 public class BuyerQueryFacadeImpl implements BuyerQueryFacade {
 
@@ -38,6 +40,7 @@ public class BuyerQueryFacadeImpl implements BuyerQueryFacade {
     /** 按买家 id 查询详情：仅本人可查看。 */
     @Override
     public BuyerResponse detail(Long buyerId) {
+        log.info("buyerId:{}",buyerId);
         UserContext current = UserContextHolder.get();
         if (current == null) {
             throw new BizException(UserServiceErrorCode.UNAUTHORIZED);
@@ -46,6 +49,7 @@ public class BuyerQueryFacadeImpl implements BuyerQueryFacade {
         if (!Objects.equals(current.getAccountId(), buyer.getAccountInfo().getAccountId())) {
             throw new BizException(UserServiceErrorCode.FORBIDDEN);
         }
+        log.info("buyer:{}",buyer);
         return BuyerConverter.INSTANCE.toResponse(buyer);
     }
 
